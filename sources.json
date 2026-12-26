@@ -3,6 +3,11 @@
   "version": 2,
   "sources": [
     {
+      "name": "最大资源",
+      "url": "http://api.zuidapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
       "name": "奥斯卡资源站",
       "url": "https://aosikazy.com/api.php/provide/vod",
       "isAdult": false
@@ -13,13 +18,8 @@
       "isAdult": false
     },
     {
-      "name": "黄色仓库资源",
-      "url": "https://hsckzy888.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "U酷",
-      "url": "https://api.ukuapi.com/api.php/provide/vod",
+      "name": "🐧 U酷",
+      "url": "https://api.ukuapi88.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -28,13 +28,8 @@
       "isAdult": false
     },
     {
-      "name": "滴滴资源站",
-      "url": "https://api.ddapi.cc/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "优质资源",
-      "url": "https://api.yzzy-api.com/inc/api_mac10.php/provide/vod",
+      "name": "索尼┃采集",
+      "url": "https://suoniapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -43,8 +38,23 @@
       "isAdult": false
     },
     {
+      "name": "黄色仓库资源",
+      "url": "https://hsckzy888.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
       "name": "JKUN资源站",
       "url": "https://jkunzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "滴滴资源站",
+      "url": "https://api.ddapi.cc/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[553KB/s|560ms|稳] 🐝索尼资源",
+      "url": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
       "isAdult": false
     },
     {
@@ -53,43 +63,18 @@
       "isAdult": false
     },
     {
-      "name": "森林资源站",
-      "url": "https://slapibf.com/api.php/provide/vod",
+      "name": "樱花资源",
+      "url": "https://yhzy.cc/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "索尼采集站",
-      "url": "https://suonizy.net/api.php/provide/vod",
+      "name": "[13752KB/s|386ms|稳] 奶香 | 采集",
+      "url": "https://naixxzy.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "小鸡资源站",
-      "url": "https://api.xiaojizy.live/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "玉兔资源站",
-      "url": "https://apiyutu.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "老色X资源站",
-      "url": "https://apilsbzy1.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "番号资源站",
-      "url": "http://fhapi9.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "杏吧资源站",
-      "url": "https://json.xingba222.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "索尼┃采集",
-      "url": "https://suoniapi.com/api.php/provide/vod",
+      "name": "U酷",
+      "url": "https://api.ukuapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -103,8 +88,23 @@
       "isAdult": false
     },
     {
-      "name": "[553KB/s|560ms|稳] 🐝索尼资源",
-      "url": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
+      "name": "森林资源站",
+      "url": "https://slapibf.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "🌸 樱花",
+      "url": "https://api.apiyhzy.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "番号资源站",
+      "url": "http://fhapi9.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "优质资源",
+      "url": "https://api.yzzy-api.com/inc/api_mac10.php/provide/vod",
       "isAdult": false
     },
     {
@@ -113,18 +113,48 @@
       "isAdult": false
     },
     {
-      "name": "樱花资源",
-      "url": "https://yhzy.cc/api.php/provide/vod",
+      "name": "玉兔资源站",
+      "url": "https://apiyutu.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "🐧 U酷",
-      "url": "https://api.ukuapi88.com/api.php/provide/vod",
+      "name": "杏吧资源站",
+      "url": "https://json.xingba222.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "索尼采集站",
+      "url": "https://suonizy.net/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "老色X资源站",
+      "url": "https://apilsbzy1.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "小鸡资源站",
+      "url": "https://api.xiaojizy.live/provide/vod",
       "isAdult": false
     },
     {
       "name": "辣椒资源站",
       "url": "https://apilj.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "鲨鱼资源站",
+      "url": "https://shayuapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "乐播资源站",
+      "url": "https://lbapi9.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "精品X资源站",
+      "url": "https://www.jingpinx.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -138,33 +168,8 @@
       "isAdult": false
     },
     {
-      "name": "鲨鱼资源站",
-      "url": "https://shayuapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "精品X资源站",
-      "url": "https://www.jingpinx.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[13752KB/s|386ms|稳] 奶香 | 采集",
-      "url": "https://naixxzy.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "🌸 樱花",
-      "url": "https://api.apiyhzy.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "乐播资源站",
-      "url": "https://lbapi9.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "🎬如意资源",
-      "url": "https://cj.rycjapi.com/api.php/provide/vod",
+      "name": "最大资源",
+      "url": "https://api.zuidapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -173,80 +178,45 @@
       "isAdult": false
     },
     {
+      "name": "母鸡资源(主站)",
+      "url": "https://mujiziyuan.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
       "name": "母鸡资源(镜像)",
       "url": "https://mujiziyuan01.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "母鸡资源(主站)",
-      "url": "https://mujiziyuan.com/api.php/provide/vod",
+      "name": "🎬如意资源",
+      "url": "https://cj.rycjapi.com/api.php/provide/vod",
       "isAdult": false
     }
   ],
   "liveSources": [
     {
-      "name": "iptv-org 新闻",
-      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
-    },
-    {
-      "name": "zbds IPTV4",
-      "url": "https://live.zbds.top/tv/iptv4.m3u"
-    },
-    {
-      "name": "iptv-org 中文",
-      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
+      "name": "IPTV-综合",
+      "url": "https://iptv-org.github.io/iptv/index.m3u"
     },
     {
       "name": "Guovin · 国内IPv4",
       "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u"
     },
     {
-      "name": "港澳台及海外 · YueChan",
-      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
-    },
-    {
-      "name": "YueChan · 港澳台海外",
-      "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
-    },
-    {
-      "name": "aptv · 综合直播",
-      "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u"
-    },
-    {
-      "name": "tvbox_直播源_虎牙轮播",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E8%99%8E%E7%89%99%E8%BD%AE%E6%92%AD.txt"
-    },
-    {
-      "name": "tvbox_直播源_yy轮播",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_yy%E8%BD%AE%E6%92%AD.txt"
+      "name": "zbds · IPv4备用(txt)",
+      "url": "https://live.zbds.top/tv/iptv4.txt"
     },
     {
       "name": "ITV",
       "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/qist-tvbox__ITV.txt"
     },
     {
-      "name": "streams_cn",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/iptv-org-iptv__streams_cn.m3u"
-    },
-    {
-      "name": "cnTV1_ALL",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV1_ALL.m3u8"
-    },
-    {
-      "name": "otherCountry",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__otherCountry.m3u8"
-    },
-    {
       "name": "tvbox_直播源_手动收集",
       "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E6%89%8B%E5%8A%A8%E6%94%B6%E9%9B%86.txt"
     },
     {
-      "name": "IPTV-综合",
-      "url": "https://iptv-org.github.io/iptv/index.m3u"
-    },
-    {
-      "name": "USA",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__USA.m3u8"
+      "name": "py_TV_output_ipv4_result",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__py_TV_output_ipv4_result.txt"
     },
     {
       "name": "output_all_merged",
@@ -257,92 +227,132 @@
       "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_all.m3u8"
     },
     {
-      "name": "Russia",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__Russia.m3u8"
-    },
-    {
-      "name": "tvbox_直播源_live",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_live.txt"
+      "name": "cnTV1_ALL",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV1_ALL.m3u8"
     },
     {
       "name": "tvbox_直播源_酷9",
       "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E9%85%B79.txt"
     },
     {
+      "name": "streams_cn",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/iptv-org-iptv__streams_cn.m3u"
+    },
+    {
+      "name": "USA",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__USA.m3u8"
+    },
+    {
+      "name": "tvbox_直播源_live",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_live.txt"
+    },
+    {
       "name": "tvbox_直播源_歌曲MV",
       "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E6%AD%8C%E6%9B%B2MV.txt"
     },
     {
-      "name": "py_TV_output_ipv4_result",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__py_TV_output_ipv4_result.txt"
+      "name": "iptv-org 新闻",
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
     },
     {
-      "name": "cn_province",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_province.m3u8"
+      "name": "tvbox_直播源_yy轮播",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_yy%E8%BD%AE%E6%92%AD.txt"
+    },
+    {
+      "name": "tvbox_直播源_虎牙轮播",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E8%99%8E%E7%89%99%E8%BD%AE%E6%92%AD.txt"
+    },
+    {
+      "name": "Russia",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__Russia.m3u8"
     },
     {
       "name": "🇨🇳 央视卫视地方 (vbskycn)",
       "url": "https://zoe.im/tvbox/shared/lives/vbskycn-iptv4.m3u"
     },
     {
-      "name": "zbds · IPv4备用(txt)",
-      "url": "https://live.zbds.top/tv/iptv4.txt"
+      "name": "otherCountry",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__otherCountry.m3u8"
     },
     {
-      "name": "国产直播 (xykt)",
-      "url": "https://xykt-fix.github.io/unf.m3u"
-    },
-    {
-      "name": "output_hk_merged",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/yy-niuma-live-tv__output_hk_merged.m3u"
-    },
-    {
-      "name": "IPTV-中国",
-      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
-    },
-    {
-      "name": "m3u_ipv4",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/ngo5-IPTV__m3u_ipv4.m3u"
-    },
-    {
-      "name": "cn_cctv",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_cctv.m3u8"
-    },
-    {
-      "name": "southKorea",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__southKorea.m3u8"
-    },
-    {
-      "name": "UK",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__UK.m3u8"
+      "name": "cn_province",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_province.m3u8"
     },
     {
       "name": "24live",
       "url": "https://urlzf.zone.id/iptv-api/output/user_result.m3u"
     },
     {
-      "name": "cnTV2_GuoNei",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV2_GuoNei.m3u8"
+      "name": "iptv-org 中文",
+      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
+    },
+    {
+      "name": "IPTV-中国",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
+    },
+    {
+      "name": "output_hk_merged",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/yy-niuma-live-tv__output_hk_merged.m3u"
+    },
+    {
+      "name": "YueChan · 港澳台海外",
+      "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
+    },
+    {
+      "name": "港澳台及海外 · YueChan",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
+    },
+    {
+      "name": "cn_cctv",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_cctv.m3u8"
+    },
+    {
+      "name": "m3u_ipv4",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/ngo5-IPTV__m3u_ipv4.m3u"
+    },
+    {
+      "name": "zbds IPTV4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u"
+    },
+    {
+      "name": "southKorea",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__southKorea.m3u8"
+    },
+    {
+      "name": "aptv · 综合直播",
+      "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u"
+    },
+    {
+      "name": "UK",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__UK.m3u8"
     },
     {
       "name": "📺 IPTV 综合",
       "url": "https://zoe.im/tvbox/shared/lives/IPTV.m3u"
     },
     {
-      "name": "📻 广播电台",
-      "url": "https://zoe.im/tvbox/shared/lives/Radio.m3u"
+      "name": "YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u"
+    },
+    {
+      "name": "cnTV2_GuoNei",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV2_GuoNei.m3u8"
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
+    },
+    {
+      "name": "虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u"
     },
     {
       "name": "🏞 湖南本地",
       "url": "https://zoe.im/tvbox/shared/lives/Hunan.txt"
     },
     {
-      "name": "xxx",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__xxx.m3u8"
-    },
-    {
-      "name": "tvbox_直播源_mg",
-      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_mg.txt"
+      "name": "Supprise",
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
     }
   ]
 }
