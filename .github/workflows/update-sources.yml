@@ -2,12 +2,20 @@ name: Update LibreTV Sources
 
 on:
   schedule:
-    # 每 6 小时运行一次，错开 UTC 整点（UTC 01:17 = 北京时间 09:17）
+    # 每 6 小时，错开 UTC 整点（UTC 01:17 = 北京时间 09:17）
     - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       skip_probe:
         description: '跳过探活（仅调试用）'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      disable_discovery:
+        description: '禁用动态发现（仅调试用）'
         required: false
         default: 'false'
         type: choice
@@ -30,7 +38,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -43,10 +51,12 @@ jobs:
 
       - name: Build sources
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SKIP_PROBE: ${{ github.event.inputs.skip_probe || 'false' }}
+          DISABLE_DISCOVERY: ${{ github.event.inputs.disable_discovery || 'false' }}
         run: node build-sources.mjs
 
-      - name: Validate sources.json
+      - name: Validate outputs
         run: |
           node -e "
           const fs = require('fs');
@@ -60,6 +70,13 @@ jobs:
           if (data.liveSources.length === 0) {
             console.warn('警告：直播源为空');
           }
+          if (fs.existsSync('upstream-pool.json')) {
+            const pool = JSON.parse(fs.readFileSync('upstream-pool.json', 'utf8'));
+            if (!Array.isArray(pool.entries)) {
+              throw new Error('upstream-pool.json 格式不正确');
+            }
+            console.log('Pool entries: ' + pool.entries.length);
+          }
           console.log('Validated: vod=' + data.sources.length + ', live=' + data.liveSources.length);
           "
 
@@ -68,7 +85,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sources-report
-          path: report.txt
+          path: |
+            report.txt
+            upstream-pool.json
           retention-days: 14
 
       - name: Commit and push changes
@@ -77,6 +96,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add sources.json report.txt
+          if [ -f upstream-pool.json ]; then
+            git add upstream-pool.json
+          fi
 
           if git diff --cached --quiet; then
             echo "No changes to commit"
@@ -85,6 +107,7 @@ jobs:
 
           VOD=$(node -e "const d=require('./sources.json'); console.log((d.sources||[]).length)")
           LIVE=$(node -e "const d=require('./sources.json'); console.log((d.liveSources||[]).length)")
+          POOL=$(node -e "const d=require('./upstream-pool.json'); console.log((d.entries||[]).length)" 2>/dev/null || echo 0)
 
-          git commit -m "chore: update sources (vod: ${VOD}, live: ${LIVE})"
+          git commit -m "chore: update sources (vod: ${VOD}, live: ${LIVE}, pool: ${POOL})"
           git push
