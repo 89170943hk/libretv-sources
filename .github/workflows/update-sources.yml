@@ -2,18 +2,18 @@ name: update-sources
 
 on:
   schedule:
-    - cron: '0 * * * *'          # 每小时整点跑一次；想每天一次改成 '0 3 * * *'
+    - cron: '0 * * * *'          # 每小时整点；想每天一次改成 '0 3 * * *'
   workflow_dispatch:             # 允许手动触发
   push:
     branches: [ main ]
-    paths-ignore:                # 关键：bot 改 sources.json/report.txt 时不再触发，避免无限循环
+    paths-ignore:                # bot 改结果文件时不再触发，避免自激循环
       - 'sources.json'
       - 'report.txt'
 
 permissions:
-  contents: write                # 关键：允许推送回仓库
+  contents: write                # 推送权限
 
-concurrency:                     # 关键：同一时刻只跑一个，防止并发提交互相冲突
+concurrency:                     # 同一时刻只跑一个，杜绝并发冲突
   group: update-sources
   cancel-in-progress: false
 
@@ -35,10 +35,12 @@ jobs:
 
       - name: Commit if changed
         run: |
+          set -euo pipefail
+
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add sources.json report.txt
+          git add sources.json report.txt || true
 
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
@@ -47,7 +49,21 @@ jobs:
 
           git commit -m "chore: 更新 sources.json ($(date +%F))"
 
-          # 核心修复：push 前先同步远端最新提交（含 bot 自己的历史提交），再变基，避免 non-fast-forward
+          # 同步远端最新（含 bot 自己的历史提交），变基后再推
           git pull --rebase origin main
 
-          git push origin HEAD:main
+          # 万一仍有并发，重试几次；最后用 force-with-lease 安全兜底
+          pushed=0
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            echo "push 第 $i 次失败，重新 rebase 后重试..."
+            git pull --rebase origin main
+          done
+
+          if [ "$pushed" -ne 1 ]; then
+            echo "多次重试仍失败，使用 --force-with-lease 强制覆盖"
+            git push --force-with-lease origin HEAD:main
+          fi
