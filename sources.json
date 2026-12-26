@@ -1,7 +1,42 @@
 {
-  "name": "我的 LibreTV 源列表",
+  "name": "LibreTV Auto Sources",
   "version": 2,
   "sources": [
+    {
+      "name": "虎牙资源",
+      "url": "https://www.huyaapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[1457KB/s|305ms|稳] 索尼资源",
+      "url": "https://suoniapi.com/api.php/provide/vod/?ac=list",
+      "isAdult": false
+    },
+    {
+      "name": "[553KB/s|560ms|稳] 🐝索尼资源",
+      "url": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
+      "isAdult": false
+    },
+    {
+      "name": "🐧 U酷",
+      "url": "https://api.ukuapi88.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "索尼┃采集",
+      "url": "https://suoniapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[13752KB/s|386ms|稳] 奶香 | 采集",
+      "url": "https://naixxzy.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "🌸 樱花",
+      "url": "https://api.apiyhzy.com/api.php/provide/vod",
+      "isAdult": false
+    },
     {
       "name": "极速资源",
       "url": "https://jszyapi.com/api.php/provide/vod",
@@ -23,11 +58,6 @@
       "isAdult": false
     },
     {
-      "name": "虎牙资源",
-      "url": "https://www.huyaapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
       "name": "量子资源",
       "url": "https://cj.lziapi.com/api.php/provide/vod",
       "isAdult": false
@@ -41,16 +71,153 @@
       "name": "火狐资源",
       "url": "https://hhzyapi.com/api.php/provide/vod",
       "isAdult": false
+    },
+    {
+      "name": "卧龙资源",
+      "url": "https://collect.wolongzyw.com/api.php/provide/vod",
+      "isAdult": false
     }
   ],
   "liveSources": [
+    {
+      "name": "IPTV-综合",
+      "url": "https://iptv-org.github.io/iptv/index.m3u"
+    },
     {
       "name": "IPTV-中国",
       "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
     },
     {
-      "name": "IPTV-综合",
-      "url": "https://iptv-org.github.io/iptv/index.m3u"
+      "name": "cn_all",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_all.m3u8"
+    },
+    {
+      "name": "tvbox_直播源_yy轮播",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_yy%E8%BD%AE%E6%92%AD.txt"
+    },
+    {
+      "name": "streams_cn",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/iptv-org-iptv__streams_cn.m3u"
+    },
+    {
+      "name": "tvbox_直播源_手动收集",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E6%89%8B%E5%8A%A8%E6%94%B6%E9%9B%86.txt"
+    },
+    {
+      "name": "tvbox_直播源_虎牙轮播",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E8%99%8E%E7%89%99%E8%BD%AE%E6%92%AD.txt"
+    },
+    {
+      "name": "ITV",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/qist-tvbox__ITV.txt"
+    },
+    {
+      "name": "cnTV1_ALL",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV1_ALL.m3u8"
+    },
+    {
+      "name": "tvbox_直播源_live",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_live.txt"
+    },
+    {
+      "name": "tvbox_直播源_酷9",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E9%85%B79.txt"
+    },
+    {
+      "name": "Russia",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__Russia.m3u8"
+    },
+    {
+      "name": "tvbox_直播源_歌曲MV",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_%E6%AD%8C%E6%9B%B2MV.txt"
+    },
+    {
+      "name": "USA",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__USA.m3u8"
+    },
+    {
+      "name": "output_all_merged",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/yy-niuma-live-tv__output_all_merged.m3u"
+    },
+    {
+      "name": "py_TV_output_ipv4_result",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__py_TV_output_ipv4_result.txt"
+    },
+    {
+      "name": "otherCountry",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__otherCountry.m3u8"
+    },
+    {
+      "name": "cn_province",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_province.m3u8"
+    },
+    {
+      "name": "output_hk_merged",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/yy-niuma-live-tv__output_hk_merged.m3u"
+    },
+    {
+      "name": "m3u_ipv4",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/ngo5-IPTV__m3u_ipv4.m3u"
+    },
+    {
+      "name": "cn_cctv",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/best-fan-iptv-sources__cn_cctv.m3u8"
+    },
+    {
+      "name": "🇨🇳 央视卫视地方 (vbskycn)",
+      "url": "https://zoe.im/tvbox/shared/lives/vbskycn-iptv4.m3u"
+    },
+    {
+      "name": "southKorea",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__southKorea.m3u8"
+    },
+    {
+      "name": "UK",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__UK.m3u8"
+    },
+    {
+      "name": "📻 广播电台",
+      "url": "https://zoe.im/tvbox/shared/lives/Radio.m3u"
+    },
+    {
+      "name": "cnTV2_GuoNei",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV2_GuoNei.m3u8"
+    },
+    {
+      "name": "xxx",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__xxx.m3u8"
+    },
+    {
+      "name": "🏞 湖南本地",
+      "url": "https://zoe.im/tvbox/shared/lives/Hunan.txt"
+    },
+    {
+      "name": "tvbox_直播源_mg",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__tvbox_%E7%9B%B4%E6%92%AD%E6%BA%90_mg.txt"
+    },
+    {
+      "name": "Global",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__Global.m3u8"
+    },
+    {
+      "name": "cnTV_AutoUpdate",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__cnTV_AutoUpdate.m3u8"
+    },
+    {
+      "name": "py_TV_output_ipv4_标清源",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/txt/adminouyang-231006__py_TV_output_ipv4_%E6%A0%87%E6%B8%85%E6%BA%90.txt"
+    },
+    {
+      "name": "📺 IPTV 综合",
+      "url": "https://zoe.im/tvbox/shared/lives/IPTV.m3u"
+    },
+    {
+      "name": "Japan",
+      "url": "https://raw.githubusercontent.com/707214981/tvbox-sources/main/staging/live/m3u/hujingguang-ChinaIPTV__Japan.m3u8"
+    },
+    {
+      "name": "🇭🇰 港澳台",
+      "url": "https://zoe.im/tvbox/shared/lives/GNTV.m3u"
     }
   ]
 }
