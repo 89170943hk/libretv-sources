@@ -2,7 +2,7 @@ name: update-sources
 
 on:
   schedule:
-    - cron: '0 * * * *'          # 每小时整点；想每天一次改成 '0 3 * * *'
+    - cron: '0 3 * * *'          # 每天凌晨3点跑一次；想每小时改回 '0 * * * *'
   workflow_dispatch:             # 允许手动触发
   push:
     branches: [ main ]
@@ -32,6 +32,9 @@ jobs:
 
       - name: Build source list
         run: node build-sources.mjs
+        env:
+          ENABLE_REMOTE: '1'     # 开启远程清单聚合
+          REMOTE_LISTS: 'https://raw.githubusercontent.com/xxx/xxx/main/vod.txt'
 
       - name: Commit if changed
         run: |
