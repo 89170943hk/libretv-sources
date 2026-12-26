@@ -1,0 +1,45 @@
+name: update-sources
+
+on:
+  schedule:
+    - cron: '0 20 * * *'   # 每天 UTC 20:00（北京时间 04:00）重建一次
+  workflow_dispatch:        # 也可以手动点按钮立即重建
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 逐个实测候选接口能否搜出结果，生成 sources.json + report.txt
+      - name: Build source list
+        run: node build-sources.mjs .
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sources.json report.txt
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "chore: 更新 sources.json ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      # 把本次体检结果直接贴到 Actions 运行摘要里，方便看哪些源死了
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat report.txt 2>/dev/null || echo '未生成 report.txt'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
