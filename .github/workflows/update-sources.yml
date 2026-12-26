@@ -2,44 +2,52 @@ name: update-sources
 
 on:
   schedule:
-    - cron: '0 20 * * *'   # 每天 UTC 20:00（北京时间 04:00）重建一次
-  workflow_dispatch:        # 也可以手动点按钮立即重建
+    - cron: '0 * * * *'          # 每小时整点跑一次；想每天一次改成 '0 3 * * *'
+  workflow_dispatch:             # 允许手动触发
+  push:
+    branches: [ main ]
+    paths-ignore:                # 关键：bot 改 sources.json/report.txt 时不再触发，避免无限循环
+      - 'sources.json'
+      - 'report.txt'
 
 permissions:
-  contents: write
+  contents: write                # 关键：允许推送回仓库
+
+concurrency:                     # 关键：同一时刻只跑一个，防止并发提交互相冲突
+  group: update-sources
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0         # 拉全历史，便于 rebase
+          persist-credentials: true
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'     # ≥18 才有内置 fetch / AbortSignal.timeout
 
-      # 逐个实测候选接口能否搜出结果，生成 sources.json + report.txt
       - name: Build source list
-        run: node build-sources.mjs .
+        run: node build-sources.mjs
 
       - name: Commit if changed
         run: |
           git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add sources.json report.txt
+
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
-          else
-            git commit -m "chore: 更新 sources.json ($(date -u +%Y-%m-%d))"
-            git push
+            exit 0
           fi
 
-      # 把本次体检结果直接贴到 Actions 运行摘要里，方便看哪些源死了
-      - name: Job summary
-        if: always()
-        run: |
-          {
-            echo '```'
-            cat report.txt 2>/dev/null || echo '未生成 report.txt'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          git commit -m "chore: 更新 sources.json ($(date +%F))"
+
+          # 核心修复：push 前先同步远端最新提交（含 bot 自己的历史提交），再变基，避免 non-fast-forward
+          git pull --rebase origin main
+
+          git push origin HEAD:main
