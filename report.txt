@@ -1,5 +1,5 @@
 LibreTV Sources Update Report
-Generated At: 2026-12-26T13:09:15.259Z
+Generated At: 2026-12-26T13:12:58.460Z
 Mode: strict-probe
 
 [Upstreams]
@@ -18,33 +18,33 @@ Fallback Added: 0
 Final Selected: 35
 
 [Top VOD]
-1. 虎牙资源 | 262ms | items=20 | origin=history
-2. [1457KB/s|305ms|稳] 索尼资源 | 170ms | items=20 | origin=tvbox
-3. [553KB/s|560ms|稳] 🐝索尼资源 | 347ms | items=20 | origin=tvbox
-4. 🐧 U酷 | 421ms | items=20 | origin=tvbox
-5. 索尼┃采集 | 692ms | items=20 | origin=tvbox
-6. [13752KB/s|386ms|稳] 奶香 | 采集 | 1193ms | items=50 | origin=tvbox
-7. 🌸 樱花 | 825ms | items=20 | origin=tvbox
+1. 索尼┃采集 | 116ms | items=20 | origin=history
+2. 🐧 U酷 | 234ms | items=20 | origin=history
+3. [1457KB/s|305ms|稳] 索尼资源 | 262ms | items=20 | origin=history
+4. [553KB/s|560ms|稳] 🐝索尼资源 | 373ms | items=20 | origin=history
+5. 虎牙资源 | 462ms | items=20 | origin=history
+6. 🌸 樱花 | 715ms | items=20 | origin=history
+7. [13752KB/s|386ms|稳] 奶香 | 采集 | 1216ms | items=50 | origin=history
 
 [Top LIVE]
-1. IPTV-综合 | 115ms | channels=837 | ipv6=false | origin=history
-2. IPTV-中国 | 89ms | channels=164 | ipv6=false | origin=history
-3. cn_all | 107ms | channels=411 | ipv6=false | origin=tvbox
-4. tvbox_直播源_yy轮播 | 107ms | channels=620 | ipv6=false | origin=tvbox
-5. streams_cn | 110ms | channels=526 | ipv6=false | origin=tvbox
-6. tvbox_直播源_手动收集 | 118ms | channels=773 | ipv6=false | origin=tvbox
-7. tvbox_直播源_虎牙轮播 | 118ms | channels=503 | ipv6=false | origin=tvbox
-8. ITV | 118ms | channels=636 | ipv6=false | origin=tvbox
-9. cnTV1_ALL | 120ms | channels=405 | ipv6=false | origin=tvbox
-10. tvbox_直播源_live | 120ms | channels=1227 | ipv6=false | origin=tvbox
+1. IPTV-综合 | 51ms | channels=837 | ipv6=false | origin=history
+2. Russia | 114ms | channels=318 | ipv6=false | origin=history
+3. output_all_merged | 119ms | channels=543 | ipv6=false | origin=history
+4. py_TV_output_ipv4_result | 123ms | channels=1191 | ipv6=false | origin=history
+5. tvbox_直播源_酷9 | 135ms | channels=1382 | ipv6=false | origin=history
+6. tvbox_直播源_live | 137ms | channels=1227 | ipv6=false | origin=history
+7. cn_all | 138ms | channels=411 | ipv6=false | origin=history
+8. tvbox_直播源_歌曲MV | 121ms | channels=309 | ipv6=false | origin=history
+9. USA | 144ms | channels=698 | ipv6=false | origin=history
+10. tvbox_直播源_yy轮播 | 146ms | channels=620 | ipv6=false | origin=history
 
 [Failed Upstreams]
-- [libretv] https://raw.githubusercontent.com/rss1126/libretv-sources/main/sources.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/haojun19980728-prog/libretv-source-list/main/sources.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/SimonDu2020/libretv-source-list/main/sources.json -> HTTP 404
-- [tvbox] https://raw.githubusercontent.com/gaotianliuyun/gao/master/0822.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/ingl2/yingshi/main/sources.json -> HTTP 404
 - [tvbox] https://raw.githubusercontent.com/liu673cn/box/main/m.json -> invalid-json
+- [libretv] https://raw.githubusercontent.com/haojun19980728-prog/libretv-source-list/main/sources.json -> HTTP 404
+- [libretv] https://raw.githubusercontent.com/rss1126/libretv-sources/main/sources.json -> HTTP 404
+- [libretv] https://raw.githubusercontent.com/ingl2/yingshi/main/sources.json -> HTTP 404
+- [libretv] https://raw.githubusercontent.com/SimonDu2020/libretv-source-list/main/sources.json -> HTTP 404
 - [tvbox] https://raw.githubusercontent.com/qist/tvbox/master/tvbox.json -> HTTP 404
+- [tvbox] https://raw.githubusercontent.com/gaotianliuyun/gao/master/0822.json -> HTTP 404
 - [tvbox] https://raw.githubusercontent.com/niubihu1/tvbox/main/tvbox.json -> HTTP 404
 - [tvbox] https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/config.json -> HTTP 404
