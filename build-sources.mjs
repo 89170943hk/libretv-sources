@@ -21,12 +21,10 @@ const VOD_PROBE_KEYWORDS = (process.env.VOD_PROBE_KEYWORDS || '电影,电视剧'
   .filter(Boolean);
 
 const CONFIG = {
-  // 点播：主用 8 + 备用 6，避免本地并发搜索雪崩
   maxVodPrimary: Number(process.env.MAX_VOD_PRIMARY || 8),
   maxVodBackup: Number(process.env.MAX_VOD_BACKUP || 6),
   minVodFallback: 5,
 
-  // 直播精简到 24，减少加载压力
   maxLive: Number(process.env.MAX_LIVE || 24),
   minLiveFallback: 6,
 
@@ -47,12 +45,10 @@ const CONFIG = {
 
   maxMultiRepoFetch: 8,
 
-  // 指纹/相似度
   titleSampleLimit: 20,
   titleSimilarityThreshold: 0.82,
   minTitlesForSimilarity: 5,
 
-  // pool / discovery limits
   maxConfigUpstreamsPerRun: 26,
   maxNewDiscoveredPerRun: 6,
   maxProbationPerRun: 4,
@@ -1177,10 +1173,7 @@ function dedupeLive(aliveList, max) {
   return out;
 }
 
-function selectVodFinal({
-  aliveProbed,
-  oldList,
-}) {
+function selectVodFinal({ aliveProbed, oldList }) {
   const { unique, dupStats } = dedupeVodByFingerprint(aliveProbed);
 
   const primary = unique.slice(0, CONFIG.maxVodPrimary);
@@ -1458,7 +1451,6 @@ async function main() {
   const liveMap = new Map();
   let order = 0;
 
-  // 1) 先放直接源（优先级高）
   const directCheckedUrls = new Set();
   for (const e of poolMap.values()) {
     if (e.kind !== 'vod' && e.kind !== 'live') continue;
@@ -1484,7 +1476,6 @@ async function main() {
     directCheckedUrls.add(e.url);
   }
 
-  // 2) 抓配置型上游
   const fetchResultsByUrl = new Map();
   const upstreamStats = [];
 
@@ -1539,7 +1530,6 @@ async function main() {
     }
   );
 
-  // 3) TVBox 多仓展开一层
   const fetchedUrlSet = new Set(configEntries.map((e) => e.url));
   const multiQueue = [];
 
@@ -1594,18 +1584,15 @@ async function main() {
     });
   }
 
-  // 4) 历史源放最后，只作为保底
   for (const item of existing.vod) addCandidate(vodMap, item, 'history', order++);
   for (const item of existing.live) addCandidate(liveMap, item, 'history', order++);
 
-  // 5) 探活
   const vodCandidates = Array.from(vodMap.values()).slice(0, CONFIG.maxVodCandidates);
   const liveCandidates = Array.from(liveMap.values()).slice(0, CONFIG.maxLiveCandidates);
 
   const vodProbed = await mapPool(vodCandidates, CONFIG.concurrencyVod, probeVod);
   const liveProbed = await mapPool(liveCandidates, CONFIG.concurrencyLive, probeLive);
 
-  // 6) 更新池状态
   updatePoolAfterRun(poolMap, {
     fetchedEntries: configEntries,
     fetchResultsByUrl,
@@ -1614,7 +1601,6 @@ async function main() {
     directCheckedUrls,
   });
 
-  // 7) 指纹去重 + 主备分级
   const vodResult = selectVodFinal({
     aliveProbed: vodProbed,
     oldList: existing.vod,
@@ -1622,7 +1608,6 @@ async function main() {
 
   const liveResult = selectLiveFinal(liveProbed, existing.live);
 
-  // 8) 写 sources.json
   const output = {
     name: 'LibreTV Auto Sources',
     version: 2,
@@ -1639,7 +1624,6 @@ async function main() {
 
   await fs.writeFile(OUTPUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
-  // 9) 写 upstream-pool.json
   const poolOut = {
     version: 1,
     updatedAt: nowIso(),
@@ -1653,7 +1637,6 @@ async function main() {
   };
   await fs.writeFile(POOL_FILE, JSON.stringify(poolOut, null, 2) + '\n', 'utf8');
 
-  // 10) 报告
   const poolEntries = Array.from(poolMap.values());
   const poolActive = poolEntries.filter((e) => e.status === 'active').length;
   const poolProbation = poolEntries.filter((e) => e.status === 'probation').length;
