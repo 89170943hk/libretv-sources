@@ -2,7 +2,6 @@ name: Update LibreTV Sources
 
 on:
   schedule:
-    # 每 6 小时，错开 UTC 整点（UTC 01:17 = 北京时间 09:17）
     - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
@@ -22,6 +21,11 @@ on:
         options:
           - 'false'
           - 'true'
+      vod_keywords:
+        description: '点播搜索探活关键词，逗号分隔'
+        required: false
+        default: '电影,电视剧'
+        type: string
   push:
     paths:
       - 'build-sources.mjs'
@@ -54,6 +58,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SKIP_PROBE: ${{ github.event.inputs.skip_probe || 'false' }}
           DISABLE_DISCOVERY: ${{ github.event.inputs.disable_discovery || 'false' }}
+          VOD_PROBE_KEYWORDS: ${{ github.event.inputs.vod_keywords || '电影,电视剧' }}
+          MAX_VOD_PRIMARY: '8'
+          MAX_VOD_BACKUP: '6'
+          MAX_LIVE: '24'
         run: node build-sources.mjs
 
       - name: Validate outputs
