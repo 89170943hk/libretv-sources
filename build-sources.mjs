@@ -6,23 +6,48 @@ import process from 'node:process';
 const ROOT = process.cwd();
 const OUTPUT_FILE = path.join(ROOT, 'sources.json');
 const REPORT_FILE = path.join(ROOT, 'report.txt');
+const POOL_FILE = path.join(ROOT, 'upstream-pool.json');
 const EXTRA_CONFIG_FILE = path.join(ROOT, 'upstreams.json');
+
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
+const DISABLE_DISCOVERY =
+  process.env.DISABLE_DISCOVERY === 'true' ||
+  process.env.DISABLE_DISCOVERY === '1';
 
 const CONFIG = {
   maxVod: 80,
-  maxLive: 35,
+  maxLive: 40,
   minVodFallback: 15,
   minLiveFallback: 6,
+
   concurrencyUpstream: 6,
   concurrencyVod: 12,
   concurrencyLive: 8,
+
   timeoutUpstreamMs: 10000,
   timeoutVodMs: 6500,
   timeoutLiveMs: 8000,
+
   maxJsonBytes: 4 * 1024 * 1024,
   maxVodProbeBytes: 150 * 1024,
   maxLiveBytes: 180 * 1024,
+
+  maxVodCandidates: 180,
+  maxLiveCandidates: 180,
+
   maxMultiRepoFetch: 8,
+
+  // pool / discovery limits
+  maxConfigUpstreamsPerRun: 26,
+  maxNewDiscoveredPerRun: 6,
+  maxProbationPerRun: 4,
+  maxPoolEntries: 140,
+  maxSearchCalls: GITHUB_TOKEN ? 3 : 1,
+  maxContentsCalls: GITHUB_TOKEN ? 8 : 2,
+  maxSearchResultsPerQuery: 6,
+  maxFailBeforeDisable: 4,
+  maxZeroContributionBeforeDisable: 4,
+
   skipProbe: process.env.SKIP_PROBE === 'true' || process.env.SKIP_PROBE === '1',
 };
 
@@ -33,61 +58,71 @@ const DEFAULT_HEADERS = {
   'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
 };
 
+// 只保留相对可靠的内置种子；失效的会被池自动降权/禁用
 const DEFAULT_UPSTREAMS = {
   libretv: [
-    'https://raw.githubusercontent.com/haojun19980728-prog/libretv-source-list/main/sources.json',
-    'https://raw.githubusercontent.com/rss1126/libretv-sources/main/sources.json',
-    'https://raw.githubusercontent.com/SimonDu2020/libretv-source-list/main/sources.json',
-    'https://raw.githubusercontent.com/ingl2/yingshi/main/sources.json',
+    'https://raw.githubusercontent.com/wangjian2056/libretv-sources/main/sources.json',
+    'https://raw.githubusercontent.com/e915779-rgb/libretv-sources/main/sources.json',
+    'https://raw.githubusercontent.com/dannyvxe88/libretv-sources/main/libretv-sources.json',
+    'https://raw.githubusercontent.com/haojun19980728-prog/libretv-source-list/main/libretv-sources.json',
+    'https://raw.githubusercontent.com/rss1126/libretv-sources/main/libretv-sources.json',
   ],
   tvbox: [
+    'https://raw.githubusercontent.com/TVboxorg/TVbox/main/dist/official.json',
+    'https://raw.githubusercontent.com/a97083435/tvboxniu/main/tvbox.json',
     'https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json',
     'https://raw.githubusercontent.com/gaotianliuyun/gao/master/0821.json',
-    'https://raw.githubusercontent.com/gaotianliuyun/gao/master/0822.json',
-    'https://raw.githubusercontent.com/liu673cn/box/main/m.json',
-    'https://raw.githubusercontent.com/qist/tvbox/master/tvbox.json',
-    'https://raw.githubusercontent.com/niubihu1/tvbox/main/tvbox.json',
-    'https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/config.json',
-    'https://raw.githubusercontent.com/jiusanzhou/tvbox/main/tvbox.json',
-    'https://raw.githubusercontent.com/yxm918/tvbox-py/main/tvbox.json',
-    'https://raw.githubusercontent.com/25175/tvyuan/main/tvbox.json',
   ],
   directVod: [
-    { name: '卧龙资源', url: 'https://collect.wolongzyw.com/api.php/provide/vod/' },
     { name: '量子资源', url: 'https://cj.lziapi.com/api.php/provide/vod/' },
-    { name: '无尽资源', url: 'https://api.wujinapi.me/api.php/provide/vod/' },
     { name: '非凡资源', url: 'https://api.ffzyapi.com/api.php/provide/vod/' },
-    { name: '黑木耳', url: 'https://json.heimuer.xyz/api.php/provide/vod/' },
-    { name: '如意资源', url: 'https://api.ryzyapi.com/provide/vod/' },
+    { name: '无尽资源', url: 'https://api.wujinapi.me/api.php/provide/vod/' },
     { name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod/' },
+    { name: '如意资源', url: 'https://api.ryzyapi.com/provide/vod/' },
+    { name: '金鹰资源', url: 'https://jyzyapi.com/api.php/provide/vod/' },
+    { name: '红牛资源', url: 'https://www.hongniuzy2.com/api.php/provide/vod/' },
+    { name: '百度资源', url: 'https://api.apibdzy.com/api.php/provide/vod/' },
+    { name: '光速资源', url: 'https://api.guangsuapi.com/api.php/provide/vod/' },
+    { name: '卧龙资源', url: 'https://collect.wolongzyw.com/api.php/provide/vod/' },
     { name: '最大资源', url: 'https://api.zuidapi.com/api.php/provide/vod/' },
     { name: '快看资源', url: 'https://api.kuaikan-api.com/api.php/provide/vod/' },
-    { name: '1080资源', url: 'https://api.1080zyku.com/inc/apijson.php' },
   ],
   directLive: [
     { name: '范明明 IPTV', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/iptv.m3u' },
-    { name: '范明明 IPv6', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u' },
     { name: 'vbskycn IPTV', url: 'https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u' },
-    { name: 'Collect-IPTV', url: 'https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/live.m3u' },
     { name: 'YanG Gather', url: 'https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u' },
-    { name: '牛牛直播', url: 'https://raw.githubusercontent.com/niubihu1/tvbox/main/live.txt' },
     { name: 'iptv-org 中国', url: 'https://iptv-org.github.io/iptv/countries/cn.m3u' },
   ],
 };
 
 const ORIGIN_WEIGHT = {
+  manual: 40,
+  seed: 30,
   libretv: 30,
   tvbox: 20,
   history: 25,
   direct: 10,
-  extra: 20,
+  discovered: 18,
 };
 
 const ADULT_RE = /\b(18\+|adult|porn)\b|成人|色情|福利|里番|禁播|伦理|午夜/i;
 const CMS_URL_RE = /provide\/vod|apijson\.php|\/api\.php\//i;
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+const apiStats = {
+  searchCalls: 0,
+  contentsCalls: 0,
+  rateLimitRemaining: null,
+  rateLimitLimit: null,
+  stoppedByRateLimit: false,
+  errors: [],
+};
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function daysAgoDate(days) {
+  return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 }
 
 function isPrivateHost(hostname) {
@@ -96,7 +131,7 @@ function isPrivateHost(hostname) {
   if (h.startsWith('127.') || h.startsWith('10.') || h.startsWith('192.168.')) return true;
   if (h.startsWith('169.254.')) return true;
   if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
-  if (h === 'fc00::' || h.startsWith('fc') || h.startsWith('fd')) return true;
+  if (h.startsWith('fc') || h.startsWith('fd')) return true;
   if (h.endsWith('.local')) return true;
   return false;
 }
@@ -226,26 +261,93 @@ async function fetchLimited(
   }
 }
 
+function toJsDelivr(url) {
+  if (!url.startsWith('https://raw.githubusercontent.com/')) return null;
+  const rest = url.slice('https://raw.githubusercontent.com/'.length);
+  const parts = rest.split('/');
+  if (parts.length < 4) return null;
+  const [user, repo, branch, ...fileParts] = parts;
+  const file = fileParts.join('/');
+  return `https://cdn.jsdelivr.net/gh/${user}/${repo}@${branch}/${file}`;
+}
+
 async function fetchConfig(url) {
-  let res = await fetchLimited(url, {
-    timeoutMs: CONFIG.timeoutUpstreamMs,
-    maxBytes: CONFIG.maxJsonBytes,
-  });
+  const candidates = [url];
 
-  if (!res.ok && res.status === 404) {
-    let alt = null;
-    if (url.includes('/main/')) alt = url.replace('/main/', '/master/');
-    else if (url.includes('/master/')) alt = url.replace('/master/', '/main/');
+  if (url.includes('/main/')) candidates.push(url.replace('/main/', '/master/'));
+  else if (url.includes('/master/')) candidates.push(url.replace('/master/', '/main/'));
 
-    if (alt) {
-      res = await fetchLimited(alt, {
-        timeoutMs: CONFIG.timeoutUpstreamMs,
-        maxBytes: CONFIG.maxJsonBytes,
-      });
-    }
+  const jsd = toJsDelivr(url);
+  if (jsd) candidates.push(jsd);
+
+  let last = null;
+
+  for (const u of candidates) {
+    const res = await fetchLimited(u, {
+      timeoutMs: CONFIG.timeoutUpstreamMs,
+      maxBytes: CONFIG.maxJsonBytes,
+    });
+
+    if (res.ok) return { ...res, finalUrl: u };
+
+    last = { ...res, finalUrl: u };
+    // 只有 404 才继续尝试备用路径；超时/5xx 直接返回减少耗时
+    if (res.status !== 404 && res.status !== 403) break;
   }
 
-  return res;
+  return last;
+}
+
+function githubHeaders() {
+  const h = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'LibreTV-Auto-Sources/2.0',
+  };
+  if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  return h;
+}
+
+async function githubApiGet(endpoint) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const res = await fetch(`https://api.github.com${endpoint}`, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: githubHeaders(),
+    });
+
+    const remaining = res.headers.get('x-ratelimit-remaining');
+    const limit = res.headers.get('x-ratelimit-limit');
+    if (remaining !== null) apiStats.rateLimitRemaining = Number(remaining);
+    if (limit !== null) apiStats.rateLimitLimit = Number(limit);
+
+    if (res.status === 403 || res.status === 429) {
+      const retryAfter = res.headers.get('retry-after');
+      apiStats.stoppedByRateLimit = true;
+      apiStats.errors.push(
+        `API ${endpoint} -> HTTP ${res.status}${retryAfter ? ` retry-after=${retryAfter}` : ''}`
+      );
+      return { ok: false, status: res.status, data: null };
+    }
+
+    if (!res.ok) {
+      apiStats.errors.push(`API ${endpoint} -> HTTP ${res.status}`);
+      return { ok: false, status: res.status, data: null };
+    }
+
+    const data = await res.json();
+    return { ok: true, status: res.status, data };
+  } catch (err) {
+    apiStats.errors.push(
+      `API ${endpoint} -> ${err?.name === 'AbortError' ? 'timeout' : String(err?.message || err)}`
+    );
+    return { ok: false, status: 0, data: null };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function loadExtraUpstreams() {
@@ -263,26 +365,265 @@ async function loadExtraUpstreams() {
   }
 }
 
-function mergeUpstreams(base, extra) {
-  if (!extra) return base;
-  const uniq = (arr) => {
-    const seen = new Set();
-    const out = [];
-    for (const item of arr) {
-      const key = typeof item === 'string' ? item : item?.url;
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      out.push(item);
+async function loadExisting() {
+  try {
+    const raw = await fs.readFile(OUTPUT_FILE, 'utf8');
+    const data = JSON.parse(raw);
+    return {
+      vod: Array.isArray(data.sources) ? data.sources : [],
+      live: Array.isArray(data.liveSources) ? data.liveSources : [],
+    };
+  } catch {
+    return { vod: [], live: [] };
+  }
+}
+
+async function loadPoolFile() {
+  try {
+    const raw = await fs.readFile(POOL_FILE, 'utf8');
+    const data = JSON.parse(raw);
+    if (data && Array.isArray(data.entries)) return data;
+  } catch {}
+  return { version: 1, updatedAt: nowIso(), entries: [] };
+}
+
+function createPoolEntry({ url, kind, name, source, status = 'active', priority = 0 }) {
+  return {
+    url,
+    kind, // libretv | tvbox | vod | live
+    name: name || '',
+    source, // seed | manual | discovered | history
+    status, // active | probation | disabled
+    priority,
+    successCount: 0,
+    failCount: 0,
+    zeroContributionCount: 0,
+    lastSuccessAt: null,
+    lastFailAt: null,
+    lastCheckedAt: null,
+    lastError: null,
+    lastVodCandidates: 0,
+    lastLiveCandidates: 0,
+    lastAliveVod: 0,
+    lastAliveLive: 0,
+    firstSeenAt: nowIso(),
+  };
+}
+
+function inferKindFromUrl(url, fallbackKind = 'libretv') {
+  const lower = url.toLowerCase();
+  if (/\.(m3u8?|txt)(\?|$)/i.test(lower)) return 'live';
+  if (lower.includes('tvbox') || lower.includes('config.json')) return 'tvbox';
+  if (lower.includes('libretv') || lower.includes('sources.json')) return 'libretv';
+  return fallbackKind;
+}
+
+function normalizePool(pool) {
+  const map = new Map();
+
+  for (const raw of pool.entries || []) {
+    const url = normalizeHttpUrl(raw?.url);
+    if (!url) continue;
+    const kind = raw.kind || inferKindFromUrl(url);
+    map.set(url, {
+      ...createPoolEntry({
+        url,
+        kind,
+        name: raw.name || '',
+        source: raw.source || 'discovered',
+        status: raw.status || 'active',
+        priority: Number(raw.priority) || 0,
+      }),
+      ...raw,
+      url,
+      kind,
+      status: raw.status || 'active',
+    });
+  }
+
+  return map;
+}
+
+function addPoolCandidate(map, { url, kind, name, source, status = 'active', priority = 0 }) {
+  const u = normalizeHttpUrl(url);
+  if (!u) return null;
+
+  if (map.has(u)) {
+    const e = map.get(u);
+    // 手动/种子优先
+    const rank = { manual: 3, seed: 2, discovered: 1, history: 0 };
+    if ((rank[source] || 0) > (rank[e.source] || 0)) {
+      e.source = source;
+      e.status = status;
     }
-    return out;
+    if (!e.name && name) e.name = name;
+    return e;
+  }
+
+  const entry = createPoolEntry({ url: u, kind, name, source, status, priority });
+  map.set(u, entry);
+  return entry;
+}
+
+function syncSeedAndManual(poolMap, extra) {
+  let added = 0;
+
+  const push = (item, kind, source, status = 'active') => {
+    const obj = typeof item === 'string' ? { name: '', url: item } : item;
+    const url = normalizeHttpUrl(obj?.url);
+    if (!url) return;
+    if (ADULT_RE.test(String(obj?.name || ''))) return;
+    const existed = poolMap.has(url);
+    addPoolCandidate(poolMap, {
+      url,
+      kind,
+      name: obj.name || '',
+      source,
+      status,
+      priority: source === 'manual' ? 100 : 50,
+    });
+    if (!existed) added++;
   };
 
-  return {
-    libretv: uniq([...(base.libretv || []), ...(extra.libretv || [])]),
-    tvbox: uniq([...(base.tvbox || []), ...(extra.tvbox || [])]),
-    directVod: uniq([...(base.directVod || []), ...(extra.directVod || [])]),
-    directLive: uniq([...(base.directLive || []), ...(extra.directLive || [])]),
-  };
+  for (const x of DEFAULT_UPSTREAMS.libretv) push(x, 'libretv', 'seed');
+  for (const x of DEFAULT_UPSTREAMS.tvbox) push(x, 'tvbox', 'seed');
+  for (const x of DEFAULT_UPSTREAMS.directVod) push(x, 'vod', 'seed');
+  for (const x of DEFAULT_UPSTREAMS.directLive) push(x, 'live', 'seed');
+
+  if (extra) {
+    for (const x of extra.libretv) push(x, 'libretv', 'manual');
+    for (const x of extra.tvbox) push(x, 'tvbox', 'manual');
+    for (const x of extra.directVod) push(x, 'vod', 'manual');
+    for (const x of extra.directLive) push(x, 'live', 'manual');
+  }
+
+  return added;
+}
+
+function rawUrlForRepo(fullName, branch, filePath) {
+  const encoded = filePath
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+  return `https://raw.githubusercontent.com/${fullName}/${encodeURIComponent(branch)}/${encoded}`;
+}
+
+async function discoverUpstreams(poolMap) {
+  if (DISABLE_DISCOVERY) {
+    return { searched: 0, added: 0, checkedRepos: 0 };
+  }
+
+  const since = daysAgoDate(90);
+  const queries = [
+    `libretv-sources in:name,description pushed:>${since}`,
+    `libretv source in:name,description,readme pushed:>${since}`,
+    `tvbox config in:name,description pushed:>${since}`,
+  ];
+
+  const repos = [];
+  const seenRepo = new Set();
+
+  for (const q of queries) {
+    if (apiStats.searchCalls >= CONFIG.maxSearchCalls) break;
+    if (apiStats.stoppedByRateLimit) break;
+    if (
+      apiStats.rateLimitRemaining !== null &&
+      apiStats.rateLimitRemaining <= 5
+    ) {
+      apiStats.stoppedByRateLimit = true;
+      break;
+    }
+
+    apiStats.searchCalls++;
+    const endpoint =
+      `/search/repositories?q=${encodeURIComponent(q)}` +
+      `&sort=updated&order=desc&per_page=${CONFIG.maxSearchResultsPerQuery}`;
+
+    const res = await githubApiGet(endpoint);
+    if (!res.ok || !res.data?.items) continue;
+
+    for (const repo of res.data.items) {
+      if (!repo?.full_name || seenRepo.has(repo.full_name)) continue;
+      seenRepo.add(repo.full_name);
+      repos.push(repo);
+    }
+  }
+
+  let added = 0;
+  let checkedRepos = 0;
+
+  const likelyFileNames = [
+    { path: 'sources.json', kind: 'libretv' },
+    { path: 'libretv-sources.json', kind: 'libretv' },
+    { path: 'tvbox.json', kind: 'tvbox' },
+    { path: 'config.json', kind: 'tvbox' },
+    { path: 'live.m3u', kind: 'live' },
+  ];
+
+  for (const repo of repos) {
+    if (added >= CONFIG.maxNewDiscoveredPerRun) break;
+    if (apiStats.stoppedByRateLimit) break;
+
+    const fullName = repo.full_name;
+    const branch = repo.default_branch || 'main';
+
+    // 先用 Contents API 查根目录，调用受限
+    let files = [];
+    if (
+      apiStats.contentsCalls < CONFIG.maxContentsCalls &&
+      (apiStats.rateLimitRemaining === null ||
+        apiStats.rateLimitRemaining > 10)
+    ) {
+      apiStats.contentsCalls++;
+      checkedRepos++;
+      const endpoint = `/repos/${fullName}/contents?ref=${encodeURIComponent(branch)}`;
+      const res = await githubApiGet(endpoint);
+
+      if (res.ok && Array.isArray(res.data)) {
+        files = res.data
+          .filter((f) => f?.type === 'file' && typeof f.name === 'string')
+          .filter((f) => {
+            const n = f.name.toLowerCase();
+            return (
+              /^(sources|libretv[-_]?sources|tvbox|config|api)\.json$/.test(n) ||
+              /live.*\.(m3u|m3u8|txt)$/.test(n) ||
+              /^(tv|iptv).*\.(m3u|m3u8|txt)$/.test(n)
+            );
+          })
+          .slice(0, 3)
+          .map((f) => {
+            const n = f.name.toLowerCase();
+            let kind = 'libretv';
+            if (/live|m3u|txt/.test(n)) kind = 'live';
+            else if (/tvbox|config/.test(n)) kind = 'tvbox';
+            return { path: f.path || f.name, kind };
+          });
+      }
+    }
+
+    // Contents 没找到时再尝试常见文件名猜测
+    if (files.length === 0) {
+      files = likelyFileNames.slice(0, 2);
+    }
+
+    for (const f of files) {
+      if (added >= CONFIG.maxNewDiscoveredPerRun) break;
+      const url = rawUrlForRepo(fullName, branch, f.path);
+      if (poolMap.has(url)) continue;
+
+      addPoolCandidate(poolMap, {
+        url,
+        kind: f.kind,
+        name: `${repo.name || fullName} / ${f.path}`,
+        source: 'discovered',
+        status: 'probation',
+        priority: 10,
+      });
+      added++;
+    }
+  }
+
+  return { searched: repos.length, added, checkedRepos };
 }
 
 function extractCandidatesFromJson(data) {
@@ -313,7 +654,6 @@ function extractCandidatesFromJson(data) {
 
     if (typeof node !== 'object') return;
 
-    // LibreTV / generic sources
     if (Array.isArray(node.sources)) {
       for (const item of node.sources) {
         if (!item || typeof item !== 'object') continue;
@@ -321,13 +661,13 @@ function extractCandidatesFromJson(data) {
         if (!rawUrl) continue;
         const url = normalizeHttpUrl(rawUrl);
         if (!url) continue;
-        const looksLive = /\.(m3u8?|txt)(\?|$)/i.test(url) && (item.epg || item.isLive);
+        const looksLive =
+          /\.(m3u8?|txt)(\?|$)/i.test(url) && (item.epg || item.isLive);
         if (looksLive) pushLive(item.name, url);
         else pushVod(item.name, url, Boolean(item.isAdult));
       }
     }
 
-    // LibreTV liveSources
     if (Array.isArray(node.liveSources)) {
       for (const item of node.liveSources) {
         if (!item || typeof item !== 'object') continue;
@@ -336,7 +676,6 @@ function extractCandidatesFromJson(data) {
       }
     }
 
-    // TVBox sites
     if (Array.isArray(node.sites)) {
       for (const item of node.sites) {
         if (!item || typeof item !== 'object') continue;
@@ -350,27 +689,29 @@ function extractCandidatesFromJson(data) {
           type === 1 ||
           type === '1' ||
           (type === undefined && CMS_URL_RE.test(url));
-
         const isSpider = /csp_/i.test(url) || /\.jar(\?|$)/i.test(url);
+
         if (isCmsType && !isSpider) {
           pushVod(item.name, url, Boolean(item.isAdult));
         }
       }
     }
 
-    // TVBox lives
     if (Array.isArray(node.lives)) {
       for (const item of node.lives) {
         if (!item || typeof item !== 'object') continue;
         if (item.url) pushLive(item.name, item.url);
       }
-    } else if (node.lives && typeof node.lives === 'object' && !Array.isArray(node.lives)) {
+    } else if (
+      node.lives &&
+      typeof node.lives === 'object' &&
+      !Array.isArray(node.lives)
+    ) {
       for (const [k, v] of Object.entries(node.lives)) {
         if (v && typeof v === 'object' && v.url) pushLive(v.name || k, v.url);
       }
     }
 
-    // TVBox multi-repo urls
     if (Array.isArray(node.urls)) {
       for (const item of node.urls) {
         if (!item || typeof item !== 'object') continue;
@@ -379,7 +720,6 @@ function extractCandidatesFromJson(data) {
       }
     }
 
-    // Single object API fallback
     if (typeof node.api === 'string') {
       const url = normalizeHttpUrl(node.api);
       if (url && CMS_URL_RE.test(url)) {
@@ -412,15 +752,15 @@ async function mapPool(items, limit, worker) {
     }
   }
 
-  const n = Math.min(limit, items.length);
+  const n = Math.min(Math.max(1, limit), items.length);
   await Promise.all(Array.from({ length: n }, run));
   return results;
 }
 
-function addCandidate(map, item, origin, order) {
+function addCandidate(map, item, origin, order, originUrl = null) {
   const url = normalizeHttpUrl(item.url);
-  if (!url) return;
-  if (item.isAdult || ADULT_RE.test(String(item.name || ''))) return;
+  if (!url) return false;
+  if (item.isAdult || ADULT_RE.test(String(item.name || ''))) return false;
 
   const name = cleanName(item.name, url);
 
@@ -436,28 +776,17 @@ function addCandidate(map, item, origin, order) {
     if (existing.name === fallbackHost && name && name !== fallbackHost) {
       existing.name = name;
     }
-    return;
+    return false;
   }
 
   map.set(url, {
     name,
     url,
     origin,
+    originUrl,
     order,
   });
-}
-
-async function loadExisting() {
-  try {
-    const raw = await fs.readFile(OUTPUT_FILE, 'utf8');
-    const data = JSON.parse(raw);
-    return {
-      vod: Array.isArray(data.sources) ? data.sources : [],
-      live: Array.isArray(data.liveSources) ? data.liveSources : [],
-    };
-  } catch {
-    return { vod: [], live: [] };
-  }
+  return true;
 }
 
 function buildProbeUrl(baseUrl, params) {
@@ -466,14 +795,7 @@ function buildProbeUrl(baseUrl, params) {
 
 async function probeVod(cand) {
   if (CONFIG.skipProbe) {
-    return {
-      ...cand,
-      alive: true,
-      latencyMs: 1,
-      items: 1,
-      score: 10,
-      error: null,
-    };
+    return { ...cand, alive: true, latencyMs: 1, items: 1, score: 10, error: null };
   }
 
   const probeUrl = buildProbeUrl(cand.url, 'ac=videolist&pg=1');
@@ -488,22 +810,12 @@ async function probeVod(cand) {
 
   const text = (res.text || '').trim();
   if (!text || (!text.startsWith('{') && !text.startsWith('['))) {
-    return {
-      ...cand,
-      alive: false,
-      latencyMs: res.latencyMs,
-      error: 'not-json',
-    };
+    return { ...cand, alive: false, latencyMs: res.latencyMs, error: 'not-json' };
   }
 
   const json = tryParseJson(text);
   if (!json) {
-    return {
-      ...cand,
-      alive: false,
-      latencyMs: res.latencyMs,
-      error: 'invalid-json',
-    };
+    return { ...cand, alive: false, latencyMs: res.latencyMs, error: 'invalid-json' };
   }
 
   const listLen = Array.isArray(json.list) ? json.list.length : 0;
@@ -514,7 +826,6 @@ async function probeVod(cand) {
     Number(json.code) === 200;
 
   const alive = codeOk && (listLen > 0 || classLen > 0);
-
   if (!alive) {
     return {
       ...cand,
@@ -644,7 +955,6 @@ function selectFinal(aliveList, oldList, structuralPool, max, minFallback) {
     }
   }
 
-  // First-run structural fallback: only if still extremely low
   if (selected.length < minFallback && structuralPool) {
     for (const item of structuralPool) {
       if (selected.length >= minFallback) break;
@@ -669,128 +979,332 @@ function selectFinal(aliveList, oldList, structuralPool, max, minFallback) {
   };
 }
 
+function selectConfigUpstreamsForRun(poolMap) {
+  const entries = Array.from(poolMap.values()).filter(
+    (e) => e.kind === 'libretv' || e.kind === 'tvbox'
+  );
+
+  const manual = entries.filter((e) => e.source === 'manual' && e.status !== 'disabled');
+  const seedActive = entries.filter(
+    (e) => e.source === 'seed' && e.status === 'active'
+  );
+  const discoveredActive = entries
+    .filter((e) => e.source === 'discovered' && e.status === 'active')
+    .sort((a, b) => {
+      if (b.successCount !== a.successCount) return b.successCount - a.successCount;
+      const at = a.lastCheckedAt || '';
+      const bt = b.lastCheckedAt || '';
+      return at.localeCompare(bt);
+    });
+  const probation = entries
+    .filter((e) => e.status === 'probation')
+    .sort((a, b) => {
+      const at = a.lastCheckedAt || '';
+      const bt = b.lastCheckedAt || '';
+      return at.localeCompare(bt);
+    })
+    .slice(0, CONFIG.maxProbationPerRun);
+
+  const selected = [];
+  const seen = new Set();
+
+  const push = (e) => {
+    if (!e || seen.has(e.url)) return;
+    seen.add(e.url);
+    selected.push(e);
+  };
+
+  for (const e of manual) push(e);
+  for (const e of seedActive) push(e);
+  for (const e of discoveredActive) push(e);
+  for (const e of probation) push(e);
+
+  return selected.slice(0, CONFIG.maxConfigUpstreamsPerRun);
+}
+
+function updatePoolAfterRun(poolMap, {
+  fetchedEntries,
+  fetchResultsByUrl,
+  vodProbed,
+  liveProbed,
+  directCheckedUrls,
+}) {
+  const now = nowIso();
+
+  // reset per-run stats for all
+  for (const e of poolMap.values()) {
+    e.lastVodCandidates = 0;
+    e.lastLiveCandidates = 0;
+    e.lastAliveVod = 0;
+    e.lastAliveLive = 0;
+  }
+
+  // config upstream fetch results
+  for (const entry of fetchedEntries) {
+    entry.lastCheckedAt = now;
+    const r = fetchResultsByUrl.get(entry.url);
+    if (!r) continue;
+
+    entry.lastVodCandidates = r.vodCount || 0;
+    entry.lastLiveCandidates = r.liveCount || 0;
+
+    if (r.ok) {
+      entry.successCount = (entry.successCount || 0) + 1;
+      entry.failCount = 0;
+      entry.lastSuccessAt = now;
+      entry.lastError = null;
+      if (entry.status !== 'active') entry.status = 'active';
+    } else {
+      entry.failCount = (entry.failCount || 0) + 1;
+      entry.lastFailAt = now;
+      entry.lastError = r.error || `HTTP ${r.status}`;
+      if (entry.source !== 'manual' && entry.failCount >= CONFIG.maxFailBeforeDisable) {
+        entry.status = 'disabled';
+      } else if (entry.failCount >= 2) {
+        entry.status = 'probation';
+      }
+    }
+  }
+
+  // aggregate alive contributions from probed candidates
+  const aliveByOrigin = new Map();
+  const bump = (originUrl, kind) => {
+    if (!originUrl) return;
+    const obj = aliveByOrigin.get(originUrl) || { vod: 0, live: 0 };
+    obj[kind]++;
+    aliveByOrigin.set(originUrl, obj);
+  };
+
+  for (const v of vodProbed) {
+    if (v.alive && v.originUrl) bump(v.originUrl, 'vod');
+  }
+  for (const l of liveProbed) {
+    if (l.alive && l.originUrl) bump(l.originUrl, 'live');
+  }
+
+  for (const [originUrl, cnt] of aliveByOrigin.entries()) {
+    const e = poolMap.get(originUrl);
+    if (!e) continue;
+    e.lastAliveVod = cnt.vod;
+    e.lastAliveLive = cnt.live;
+    if (cnt.vod + cnt.live > 0) {
+      e.successCount = (e.successCount || 0) + 1;
+      e.failCount = 0;
+      e.zeroContributionCount = 0;
+    }
+  }
+
+  // direct vod/live pool entries update based on own probe result
+  for (const e of poolMap.values()) {
+    if (e.kind !== 'vod' && e.kind !== 'live') continue;
+    if (!directCheckedUrls.has(e.url)) continue;
+
+    e.lastCheckedAt = now;
+    const alive =
+      e.kind === 'vod'
+        ? vodProbed.some((x) => x.url === e.url && x.alive)
+        : liveProbed.some((x) => x.url === e.url && x.alive);
+
+    if (alive) {
+      e.successCount = (e.successCount || 0) + 1;
+      e.failCount = 0;
+      e.zeroContributionCount = 0;
+      e.lastSuccessAt = now;
+      e.lastError = null;
+      e.status = 'active';
+      if (e.kind === 'vod') e.lastAliveVod = 1;
+      else e.lastAliveLive = 1;
+    } else {
+      e.failCount = (e.failCount || 0) + 1;
+      e.lastFailAt = now;
+      e.lastError = 'probe-failed';
+      if (e.source !== 'manual' && e.failCount >= CONFIG.maxFailBeforeDisable) {
+        e.status = 'disabled';
+      } else if (e.failCount >= 2) {
+        e.status = 'probation';
+      }
+    }
+  }
+
+  // zero-contribution discovered upstream penalty
+  for (const e of poolMap.values()) {
+    if (e.source !== 'discovered') continue;
+    if (e.status === 'disabled') continue;
+    if (e.lastCheckedAt !== now) continue;
+
+    const contributed =
+      (e.lastVodCandidates || 0) + (e.lastLiveCandidates || 0) > 0 ||
+      (e.lastAliveVod || 0) + (e.lastAliveLive || 0) > 0;
+
+    if (!contributed && e.failCount === 0) {
+      e.zeroContributionCount = (e.zeroContributionCount || 0) + 1;
+      if (e.zeroContributionCount >= CONFIG.maxZeroContributionBeforeDisable) {
+        e.status = 'disabled';
+      }
+    }
+  }
+
+  // trim pool
+  if (poolMap.size > CONFIG.maxPoolEntries) {
+    const entries = Array.from(poolMap.values()).sort((a, b) => {
+      const scoreA =
+        (a.source === 'manual' ? 1000 : 0) +
+        (a.source === 'seed' ? 500 : 0) +
+        (a.status === 'active' ? 100 : a.status === 'probation' ? 20 : 0) +
+        (a.successCount || 0) * 5;
+      const scoreB =
+        (b.source === 'manual' ? 1000 : 0) +
+        (b.source === 'seed' ? 500 : 0) +
+        (b.status === 'active' ? 100 : b.status === 'probation' ? 20 : 0) +
+        (b.successCount || 0) * 5;
+      return scoreB - scoreA;
+    });
+
+    const keep = new Set(entries.slice(0, CONFIG.maxPoolEntries).map((e) => e.url));
+    for (const url of Array.from(poolMap.keys())) {
+      if (!keep.has(url)) poolMap.delete(url);
+    }
+  }
+}
+
 async function main() {
   const startedAt = new Date();
-  const upstreamStats = [];
 
   const extraUpstreams = await loadExtraUpstreams();
-  const upstreams = mergeUpstreams(DEFAULT_UPSTREAMS, extraUpstreams);
+  const existing = await loadExisting();
+
+  // 1) load pool
+  const poolData = await loadPoolFile();
+  const poolMap = normalizePool(poolData);
+  const seedsAdded = syncSeedAndManual(poolMap, extraUpstreams);
+
+  // 2) discovery
+  const discovery = await discoverUpstreams(poolMap);
+
+  // 3) select config upstreams for this run
+  const configEntries = selectConfigUpstreamsForRun(poolMap);
 
   const vodMap = new Map();
   const liveMap = new Map();
   let order = 0;
 
-  // 1) Load history into candidates
-  const existing = await loadExisting();
+  // history into candidates
   for (const item of existing.vod) addCandidate(vodMap, item, 'history', order++);
   for (const item of existing.live) addCandidate(liveMap, item, 'history', order++);
 
-  // 2) Add direct candidates
-  for (const item of upstreams.directVod) {
-    const obj = typeof item === 'string' ? { name: '', url: item } : item;
-    addCandidate(vodMap, obj, 'direct', order++);
-  }
-  for (const item of upstreams.directLive) {
-    const obj = typeof item === 'string' ? { name: '', url: item } : item;
-    addCandidate(liveMap, obj, 'direct', order++);
+  // direct vod/live from pool
+  const directCheckedUrls = new Set();
+  for (const e of poolMap.values()) {
+    if (e.kind !== 'vod' && e.kind !== 'live') continue;
+    if (e.status === 'disabled') continue;
+    if (e.kind === 'vod') {
+      addCandidate(vodMap, { name: e.name, url: e.url }, e.source === 'manual' ? 'manual' : 'direct', order++, e.url);
+    } else {
+      addCandidate(liveMap, { name: e.name, url: e.url }, e.source === 'manual' ? 'manual' : 'direct', order++, e.url);
+    }
+    directCheckedUrls.add(e.url);
   }
 
-  // 3) Fetch config upstreams
-  const configTasks = [];
-  for (const url of upstreams.libretv) {
-    configTasks.push({ url, origin: 'libretv' });
-  }
-  for (const url of upstreams.tvbox) {
-    configTasks.push({ url, origin: 'tvbox' });
-  }
+  // 4) fetch config upstreams
+  const fetchResultsByUrl = new Map();
+  const upstreamStats = [];
 
   const fetchedConfigs = await mapPool(
-    configTasks,
+    configEntries,
     CONFIG.concurrencyUpstream,
-    async (task) => {
-      const res = await fetchConfig(task.url);
+    async (entry) => {
+      const res = await fetchConfig(entry.url);
       let vodCount = 0;
       let liveCount = 0;
       let multiRepo = [];
       let parseError = null;
+      let ok = false;
 
       if (!res.ok) {
-        parseError = res.error;
+        parseError = res.error || `HTTP ${res.status}`;
       } else {
         const json = tryParseJson(res.text);
         if (!json) {
           parseError = 'invalid-json';
         } else {
+          ok = true;
           const extracted = extractCandidatesFromJson(json);
           for (const item of extracted.vod) {
-            addCandidate(vodMap, item, task.origin, order++);
-            vodCount++;
+            if (addCandidate(vodMap, item, entry.kind, order++, entry.url)) {
+              vodCount++;
+            }
           }
           for (const item of extracted.live) {
-            addCandidate(liveMap, item, task.origin, order++);
-            liveCount++;
+            if (addCandidate(liveMap, item, entry.kind, order++, entry.url)) {
+              liveCount++;
+            }
           }
           multiRepo = extracted.multiRepo;
         }
       }
 
-      upstreamStats.push({
-        url: task.url,
-        origin: task.origin,
-        ok: res.ok && !parseError,
+      const stat = {
+        url: entry.url,
+        origin: entry.source,
+        kind: entry.kind,
+        ok,
         status: res.status,
         error: parseError,
         vodCount,
         liveCount,
-      });
+      };
+      upstreamStats.push(stat);
+      fetchResultsByUrl.set(entry.url, stat);
 
-      return { task, multiRepo, ok: res.ok && !parseError };
+      return { entry, multiRepo, ok };
     }
   );
 
-  // 4) Fetch TVBox multi-repo links (one level, capped)
-  const fetchedUrlSet = new Set(configTasks.map((t) => t.url));
+  // 5) one-level multirepo expansion
+  const fetchedUrlSet = new Set(configEntries.map((e) => e.url));
   const multiQueue = [];
+
   for (const r of fetchedConfigs) {
-    if (!r.ok || !Array.isArray(r.multiRepo)) continue;
+    if (!r?.ok || !Array.isArray(r.multiRepo)) continue;
     for (const item of r.multiRepo) {
       if (multiQueue.length >= CONFIG.maxMultiRepoFetch) break;
       if (fetchedUrlSet.has(item.url)) continue;
       fetchedUrlSet.add(item.url);
-      multiQueue.push(item.url);
+      multiQueue.push(item);
     }
   }
 
   if (multiQueue.length > 0) {
-    await mapPool(multiQueue, CONFIG.concurrencyUpstream, async (url) => {
-      const res = await fetchConfig(url);
+    await mapPool(multiQueue, CONFIG.concurrencyUpstream, async (item) => {
+      const res = await fetchConfig(item.url);
       let vodCount = 0;
       let liveCount = 0;
       let parseError = null;
+      let ok = false;
 
       if (!res.ok) {
-        parseError = res.error;
+        parseError = res.error || `HTTP ${res.status}`;
       } else {
         const json = tryParseJson(res.text);
         if (!json) {
           parseError = 'invalid-json';
         } else {
+          ok = true;
           const extracted = extractCandidatesFromJson(json);
-          for (const item of extracted.vod) {
-            addCandidate(vodMap, item, 'tvbox', order++);
-            vodCount++;
+          for (const v of extracted.vod) {
+            if (addCandidate(vodMap, v, 'tvbox', order++, item.url)) vodCount++;
           }
-          for (const item of extracted.live) {
-            addCandidate(liveMap, item, 'tvbox', order++);
-            liveCount++;
+          for (const l of extracted.live) {
+            if (addCandidate(liveMap, l, 'tvbox', order++, item.url)) liveCount++;
           }
         }
       }
 
       upstreamStats.push({
-        url,
+        url: item.url,
         origin: 'tvbox-multirepo',
-        ok: res.ok && !parseError,
+        kind: 'tvbox',
+        ok,
         status: res.status,
         error: parseError,
         vodCount,
@@ -801,22 +1315,23 @@ async function main() {
     });
   }
 
-  const vodCandidates = Array.from(vodMap.values());
-  const liveCandidates = Array.from(liveMap.values());
+  // 6) probe candidates (with limits)
+  const vodCandidates = Array.from(vodMap.values()).slice(0, CONFIG.maxVodCandidates);
+  const liveCandidates = Array.from(liveMap.values()).slice(0, CONFIG.maxLiveCandidates);
 
-  // 5) Probe candidates
-  const vodProbed = await mapPool(
-    vodCandidates,
-    CONFIG.concurrencyVod,
-    probeVod
-  );
-  const liveProbed = await mapPool(
-    liveCandidates,
-    CONFIG.concurrencyLive,
-    probeLive
-  );
+  const vodProbed = await mapPool(vodCandidates, CONFIG.concurrencyVod, probeVod);
+  const liveProbed = await mapPool(liveCandidates, CONFIG.concurrencyLive, probeLive);
 
-  // 6) Select with fallback
+  // 7) update pool state
+  updatePoolAfterRun(poolMap, {
+    fetchedEntries: configEntries,
+    fetchResultsByUrl,
+    vodProbed,
+    liveProbed,
+    directCheckedUrls,
+  });
+
+  // 8) select final sources
   const vodResult = selectFinal(
     vodProbed,
     existing.vod,
@@ -832,7 +1347,7 @@ async function main() {
     CONFIG.minLiveFallback
   );
 
-  // 7) Write sources.json
+  // 9) write sources.json
   const output = {
     name: 'LibreTV Auto Sources',
     version: 2,
@@ -849,7 +1364,26 @@ async function main() {
 
   await fs.writeFile(OUTPUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
-  // 8) Write report.txt
+  // 10) write pool
+  const poolOut = {
+    version: 1,
+    updatedAt: nowIso(),
+    entries: Array.from(poolMap.values()).sort((a, b) => {
+      const rank = (e) =>
+        (e.source === 'manual' ? 4 : 0) +
+        (e.source === 'seed' ? 3 : 0) +
+        (e.status === 'active' ? 2 : e.status === 'probation' ? 1 : 0);
+      return rank(b) - rank(a) || (b.successCount || 0) - (a.successCount || 0);
+    }),
+  };
+  await fs.writeFile(POOL_FILE, JSON.stringify(poolOut, null, 2) + '\n', 'utf8');
+
+  // 11) report
+  const poolEntries = Array.from(poolMap.values());
+  const poolActive = poolEntries.filter((e) => e.status === 'active').length;
+  const poolProbation = poolEntries.filter((e) => e.status === 'probation').length;
+  const poolDisabled = poolEntries.filter((e) => e.status === 'disabled').length;
+
   const upstreamOk = upstreamStats.filter((s) => s.ok).length;
   const upstreamFail = upstreamStats.length - upstreamOk;
 
@@ -874,15 +1408,33 @@ async function main() {
   const failedUpstreams = upstreamStats
     .filter((s) => !s.ok)
     .slice(0, 20)
-    .map((s) => `- [${s.origin}] ${s.url} -> ${s.error || `HTTP ${s.status}`}`)
+    .map((s) => `- [${s.origin}/${s.kind}] ${s.url} -> ${s.error || `HTTP ${s.status}`}`)
+    .join('\n');
+
+  const newlyDisabled = poolEntries
+    .filter((e) => e.status === 'disabled')
+    .slice(0, 15)
+    .map((e) => `- [${e.source}] ${e.name || e.url} | fail=${e.failCount} | zero=${e.zeroContributionCount || 0} | ${e.lastError || ''}`)
     .join('\n');
 
   const report = [
     'LibreTV Sources Update Report',
     `Generated At: ${startedAt.toISOString()}`,
     `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'}`,
+    `GitHub Token: ${GITHUB_TOKEN ? 'yes' : 'no'}`,
     '',
-    '[Upstreams]',
+    '[Pool]',
+    `Total: ${poolEntries.length} | Active: ${poolActive} | Probation: ${poolProbation} | Disabled: ${poolDisabled}`,
+    `Seeds/Manual Added To Pool: ${seedsAdded}`,
+    '',
+    '[Discovery]',
+    `Enabled: ${DISABLE_DISCOVERY ? 'no' : 'yes'}`,
+    `Repos Found: ${discovery.searched} | Repos Checked: ${discovery.checkedRepos} | New Added: ${discovery.added}`,
+    `API Search Calls: ${apiStats.searchCalls}/${CONFIG.maxSearchCalls} | Contents Calls: ${apiStats.contentsCalls}/${CONFIG.maxContentsCalls}`,
+    `Rate Limit Remaining: ${apiStats.rateLimitRemaining ?? 'unknown'} / ${apiStats.rateLimitLimit ?? 'unknown'}`,
+    `Stopped By Rate Limit: ${apiStats.stoppedByRateLimit ? 'yes' : 'no'}`,
+    '',
+    '[Upstreams This Run]',
     `Total: ${upstreamStats.length} | Success: ${upstreamOk} | Failed: ${upstreamFail}`,
     '',
     '[VOD]',
@@ -906,10 +1458,15 @@ async function main() {
     '[Failed Upstreams]',
     failedUpstreams || '(none)',
     '',
+    '[Disabled / Low Quality Pool Entries]',
+    newlyDisabled || '(none)',
+    '',
+    '[API Errors]',
+    apiStats.errors.slice(0, 20).join('\n') || '(none)',
+    '',
   ].join('\n');
 
   await fs.writeFile(REPORT_FILE, report, 'utf8');
-
   console.log(report);
 }
 
