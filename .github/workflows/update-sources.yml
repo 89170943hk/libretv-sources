@@ -2,7 +2,7 @@ name: update-sources
 
 on:
   schedule:
-    - cron: '0 3 * * *'          # 每天凌晨3点跑一次；想每小时改回 '0 * * * *'
+    - cron: '0 3 * * *'          # 每天凌晨3点；想每小时改 '0 * * * *'
   workflow_dispatch:             # 允许手动触发
   push:
     branches: [ main ]
@@ -11,9 +11,9 @@ on:
       - 'report.txt'
 
 permissions:
-  contents: write                # 推送权限
+  contents: write
 
-concurrency:                     # 同一时刻只跑一个，杜绝并发冲突
+concurrency:
   group: update-sources
   cancel-in-progress: false
 
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0         # 拉全历史，便于 rebase
+          fetch-depth: 0
           persist-credentials: true
 
       - uses: actions/setup-node@v4
@@ -33,8 +33,13 @@ jobs:
       - name: Build source list
         run: node build-sources.mjs
         env:
-          ENABLE_REMOTE: '1'     # 开启远程清单聚合
-          REMOTE_LISTS: 'https://raw.githubusercontent.com/xxx/xxx/main/vod.txt'
+          ENABLE_DISCOVER: '1'   # 开启自动发现层
+          MAX_CANDIDATES: '120'  # 单轮最多测多少个，控时长
+          EXCLUDE_ADULT: '1'     # 结果里剔除成人源
+          # ↓↓↓ 把下面两行的注释去掉，填入你按第二节方法核验过的真实地址 ↓↓↓
+          # DISCOVER_SEEDS: 'https://raw.githubusercontent.com/作者/仓库/分支/文件.txt'
+          # REMOTE_LISTS:   'https://raw.githubusercontent.com/作者/仓库/分支/文件.json'
+          # 多个地址用英文逗号分隔。留空则只跑内置候选，不会报错。
 
       - name: Commit if changed
         run: |
@@ -51,11 +56,8 @@ jobs:
           fi
 
           git commit -m "chore: 更新 sources.json ($(date +%F))"
-
-          # 同步远端最新（含 bot 自己的历史提交），变基后再推
           git pull --rebase origin main
 
-          # 万一仍有并发，重试几次；最后用 force-with-lease 安全兜底
           pushed=0
           for i in 1 2 3; do
             if git push origin HEAD:main; then
