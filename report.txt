@@ -1,28 +1,28 @@
 LibreTV Sources Update Report
-Generated At: 2026-12-26T14:00:45.642Z
+Generated At: 2026-12-26T14:17:47.695Z
 Mode: strict-probe (true-search)
 VOD Keywords: 电影, 电视剧
 GitHub Token: yes
 
 [Pool]
-Total: 43 | Active: 28 | Probation: 15 | Disabled: 0
+Total: 49 | Active: 27 | Probation: 16 | Disabled: 6
 Seeds/Manual Added To Pool: 0
 
 [Discovery]
 Enabled: yes
-Repos Found: 17 | Repos Checked: 8 | New Added: 6
+Repos Found: 16 | Repos Checked: 8 | New Added: 6
 API Search Calls: 3/3 | Contents Calls: 8/8
-Rate Limit Remaining: 4984 / 5000
+Rate Limit Remaining: 4985 / 5000
 Stopped By Rate Limit: no
 
 [Upstreams This Run]
-Total: 16 | Success: 11 | Failed: 5
+Total: 15 | Success: 11 | Failed: 4
 
 [VOD]
 Candidates: 135
 Probe Alive: 91
 Unique Alive After Fingerprint: 41
-Fingerprint Dup Removed: 50 (root=2, hash=25, title=23)
+Fingerprint Dup Removed: 50 (root=3, hash=26, title=21)
 Primary: 8 | Backup: 6 | Fallback Added: 0
 Final Selected: 14
 
@@ -34,30 +34,30 @@ Fallback Added: 0
 Final Selected: 24
 
 [Top VOD (Primary / Backup)]
-1. [primary] 金鹰点播 | 97ms | items=20 | kw=电影 | fp=287b66e61728a797 | origin=libretv
-2. [primary] 黄色仓库资源 | 174ms | items=20 | kw=电影 | fp=d4916f4e7cd1356e | origin=libretv
-3. [primary] 森林资源站 | 247ms | items=20 | kw=电影 | fp=e827ed8f2b2e7bfb | origin=libretv
-4. [primary] 🎬电影天堂 | 251ms | items=20 | kw=电影 | fp=57ad295a477d98b3 | origin=libretv
-5. [primary] 155资源站 | 259ms | items=20 | kw=电影 | fp=f1343b6c6fc48ac2 | origin=libretv
-6. [primary] 大众资源 | 277ms | items=20 | kw=电影 | fp=14bc1d5470e8473d | origin=libretv
-7. [primary] 樱花资源 | 352ms | items=20 | kw=电影 | fp=32488af184ef68d2 | origin=libretv
-8. [primary] MG资源 | 389ms | items=20 | kw=电影 | fp=aaa9042bff4c6ae6 | origin=libretv
-9. [backup] 非凡资源② | 398ms | items=20 | kw=电影 | fp=d6c305fc6906c142 | origin=libretv
-10. [backup] 乐播资源站 | 404ms | items=20 | kw=电影 | fp=e32450bbfda1587f | origin=libretv
-11. [backup] 无尽资源③ | 454ms | items=20 | kw=电影 | fp=fbdfcc8d8fae88a1 | origin=libretv
-12. [backup] 🎬暴风资源 | 494ms | items=20 | kw=电影 | fp=f9209856e3696d3b | origin=libretv
+1. [primary] 金鹰点播③ | 59ms | items=20 | kw=电影 | fp=a0fbc6c4de67b489 | origin=libretv
+2. [primary] 155资源站 | 118ms | items=20 | kw=电影 | fp=f1343b6c6fc48ac2 | origin=libretv
+3. [primary] JKUN资源站 | 128ms | items=20 | kw=电影 | fp=e84411cea260bd29 | origin=libretv
+4. [primary] 大众资源 | 133ms | items=20 | kw=电影 | fp=14bc1d5470e8473d | origin=libretv
+5. [primary] 黄色仓库资源 | 203ms | items=20 | kw=电影 | fp=d4916f4e7cd1356e | origin=libretv
+6. [primary] 森林资源站 | 204ms | items=20 | kw=电影 | fp=e827ed8f2b2e7bfb | origin=libretv
+7. [primary] 无尽资源② | 249ms | items=20 | kw=电影 | fp=fbdfcc8d8fae88a1 | origin=libretv
+8. [primary] 🎬电影天堂 | 270ms | items=20 | kw=电影 | fp=57ad295a477d98b3 | origin=libretv
+9. [backup] 优质资源 | 271ms | items=20 | kw=电影 | fp=52469c4883ee8b62 | origin=libretv
+10. [backup] 非凡资源② | 292ms | items=20 | kw=电影 | fp=d6c305fc6906c142 | origin=libretv
+11. [backup] 速博资源 | 395ms | items=20 | kw=电影 | fp=4a5c5336e0562c1c | origin=libretv
+12. [backup] 番号资源站 | 422ms | items=20 | kw=电影 | fp=597bd6818924f634 | origin=libretv
 
 [Top LIVE]
-1. iptv-org 全球 | 12ms | channels=837 | ipv6=false | origin=libretv
-2. Guovin · 国内IPv4 | 29ms | channels=473 | ipv6=false | origin=libretv
-3. iptv-org 新闻 | 38ms | channels=769 | ipv6=false | origin=libretv
-4. iptv-org 中文 | 26ms | channels=250 | ipv6=false | origin=libretv
-5. YueChan 港澳台海外 | 11ms | channels=160 | ipv6=false | origin=libretv
-6. IPTV 直播（自动镜像·点开即看） | 597ms | channels=278 | ipv6=false | origin=libretv
-7. YueChan · 港澳台海外 | 29ms | channels=160 | ipv6=false | origin=libretv
-8. zbds IPTV4 | 708ms | channels=293 | ipv6=false | origin=libretv
-9. aptv · 综合直播 | 17ms | channels=122 | ipv6=false | origin=libretv
-10. zbds · IPv4备用(txt) | 1280ms | channels=383 | ipv6=false | origin=libretv
+1. iptv-org 全球 | 34ms | channels=837 | ipv6=false | origin=libretv
+2. Guovin · 国内IPv4 | 51ms | channels=473 | ipv6=false | origin=libretv
+3. iptv-org 新闻 | 102ms | channels=769 | ipv6=false | origin=libretv
+4. iptv-org 中文 | 77ms | channels=250 | ipv6=false | origin=libretv
+5. YueChan · 港澳台海外 | 36ms | channels=160 | ipv6=false | origin=libretv
+6. YueChan 港澳台海外 | 56ms | channels=160 | ipv6=false | origin=libretv
+7. aptv · 综合直播 | 36ms | channels=122 | ipv6=false | origin=libretv
+8. zbds · IPv4备用(txt) | 1258ms | channels=383 | ipv6=false | origin=libretv
+9. zbds IPTV4 | 1578ms | channels=293 | ipv6=false | origin=libretv
+10. 国产直播 (xykt) | 135ms | channels=72 | ipv6=false | origin=libretv
 
 [Failed VOD Samples]
 - 如意资源 | https://api.ryzyapi.com/provide/vod -> fetch failed
@@ -72,21 +72,20 @@ Final Selected: 24
 - 闪电资源 | https://sdzyapi.com/api.php/provide/vod -> not-json
 - 天涯资源 | https://tyyszy.com/api.php/provide/vod -> not-json
 - 天涯资源② | https://tyyszyapi.com/api.php/provide/vod -> not-json
-- 百度┃采集 | https://api.apibdzy.com/api.php/provide/vod?ac=list -> HTTP 403
-- 海外看┃采集 | https://haiwaikan.com/api.php/provide/vod -> fetch failed
-- 索尼┃采集 | https://suoniapi.com/api.php/provide/vod -> not-json
-- 快帆┃采集 | https://api.kuaifan.tv/api.php/provide/vod -> fetch failed
 - HG资源 | https://hong.hgyx.vip/api.php/provide/vod -> fetch failed
-- 🎬豆瓣资源 | https://caiji.dbzy5.com/api.php/provide/vod -> fetch failed
-- 🎬卧龙资源 | https://wolongzyw.com/api.php/provide/vod -> not-json
-- 🎬旺旺资源 | https://api.wwzy.tv/api.php/provide/vod -> html-or-challenge
+- 奶香香资源站 | https://naixxzy.com/api.php/provide/vod -> not-json
+- 索尼采集站 | https://suonizy.net/api.php/provide/vod -> not-json
+- 樱花资源站 | https://m3u8.apiyhzy.com/api.php/provide/vod -> HTTP 403
+- 细胞网资源站 | https://www.xxibaozyw.com/api.php/provide/vod -> not-json
+- 茅台资源站 | https://mtzy5.com/api.php/provide/vod -> bad-code:1002
+- 豆瓣资源站 | https://dbzy.tv/api.php/provide/vod -> fetch failed
+- 奥斯卡资源站 | https://aosikazy.com/api.php/provide/vod -> not-json
 
 [Failed Upstreams]
-- [discovered/libretv] https://raw.githubusercontent.com/89170943hk/libretv-sources/main/sources.json -> invalid-json
-- [discovered/libretv] https://raw.githubusercontent.com/A220man/lumen-forge-144-ryan-vo/main/libretv-sources.json -> HTTP 404
-- [discovered/libretv] https://raw.githubusercontent.com/AnEntrypoint/awesome-github/main/sources.json -> HTTP 404
-- [discovered/libretv] https://raw.githubusercontent.com/A220man/lumen-forge-144-ryan-vo/main/sources.json -> HTTP 404
-- [discovered/libretv] https://raw.githubusercontent.com/AnEntrypoint/awesome-github/main/libretv-sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/jxzy999/TVBoxOS-Config/feature%2Fvideo-discovery/sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/jxzy999/TVBoxOS-Config/feature%2Fvideo-discovery/libretv-sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/changshiyu12138/github-stars-map/main/libretv-sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/changshiyu12138/github-stars-map/main/sources.json -> HTTP 404
 
 [API Errors]
 (none)

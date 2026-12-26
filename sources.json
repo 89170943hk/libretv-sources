@@ -3,8 +3,23 @@
   "version": 2,
   "sources": [
     {
-      "name": "[主] 金鹰点播",
-      "url": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "name": "[主] 金鹰点播③",
+      "url": "https://jyzyapi.com/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[主] 155资源站",
+      "url": "https://155api.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[主] JKUN资源站",
+      "url": "https://jkunzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[主] 大众资源",
+      "url": "https://cdn.dzzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -18,28 +33,18 @@
       "isAdult": false
     },
     {
+      "name": "[主] 无尽资源②",
+      "url": "https://api.wujinapi.cc/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
       "name": "[主] 🎬电影天堂",
       "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[主] 155资源站",
-      "url": "https://155api.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 大众资源",
-      "url": "https://cdn.dzzyapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 樱花资源",
-      "url": "https://yhzy.cc/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] MG资源",
-      "url": "https://caiji.mgzyapi.com/api.php/provide/vod",
+      "name": "[备] 优质资源",
+      "url": "https://api.yyzy-tv.vip/inc/apijson.php",
       "isAdult": false
     },
     {
@@ -48,18 +53,13 @@
       "isAdult": false
     },
     {
-      "name": "[备] 乐播资源站",
-      "url": "https://lbapi9.com/api.php/provide/vod",
+      "name": "[备] 速博资源",
+      "url": "https://subocaiji.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[备] 无尽资源③",
-      "url": "https://api.wujinapi.net/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[备] 🎬暴风资源",
-      "url": "https://bfzy2.tv/api.php/provide/vod",
+      "name": "[备] 番号资源站",
+      "url": "http://fhapi9.com/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -68,8 +68,8 @@
       "isAdult": false
     },
     {
-      "name": "[备] 番号资源站",
-      "url": "http://fhapi9.com/api.php/provide/vod",
+      "name": "[备] 杏吧资源站",
+      "url": "https://json.xingba222.com/api.php/provide/vod",
       "isAdult": false
     }
   ],
@@ -91,20 +91,12 @@
       "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
     },
     {
-      "name": "YueChan 港澳台海外",
-      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
-    },
-    {
-      "name": "IPTV 直播（自动镜像·点开即看）",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u"
-    },
-    {
       "name": "YueChan · 港澳台海外",
       "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
     },
     {
-      "name": "zbds IPTV4",
-      "url": "https://live.zbds.top/tv/iptv4.m3u"
+      "name": "YueChan 港澳台海外",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
     },
     {
       "name": "aptv · 综合直播",
@@ -113,6 +105,10 @@
     {
       "name": "zbds · IPv4备用(txt)",
       "url": "https://live.zbds.top/tv/iptv4.txt"
+    },
+    {
+      "name": "zbds IPTV4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u"
     },
     {
       "name": "国产直播 (xykt)",
@@ -127,28 +123,28 @@
       "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
     },
     {
-      "name": "综合直播",
-      "url": "http://193.123.86.190:14888/TV/iptv.php"
-    },
-    {
       "name": "YY轮播",
       "url": "https://sub.ottiptv.cc/yylunbo.m3u"
-    },
-    {
-      "name": "虎牙一起看",
-      "url": "https://sub.ottiptv.cc/huyayqk.m3u"
     },
     {
       "name": "斗鱼一起看",
       "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
     },
     {
+      "name": "虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u"
+    },
+    {
+      "name": "综合直播",
+      "url": "http://193.123.86.190:14888/TV/iptv.php"
+    },
+    {
       "name": "Kimentanm",
       "url": "https://qist.wyfc.qzz.io/xiaosa/json/iptv.m3u"
     },
     {
-      "name": "Kimentanm",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+      "name": "mytv-sources / live-MediaTV-Normal.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Normal.m3u"
     },
     {
       "name": "mytv-sources / live-MediaTV-Slow.m3u",
@@ -159,16 +155,20 @@
       "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
     },
     {
-      "name": "mytv-sources / live-MediaTV-Normal.m3u",
-      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Normal.m3u"
+      "name": "mytv-sources / live-MediaTV-Fast.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Fast.m3u"
     },
     {
       "name": "libretv-sources / live.slim.m3u",
       "url": "https://raw.githubusercontent.com/glg0755/libretv-sources/main/live.slim.m3u"
     },
     {
-      "name": "mytv-sources / live-MediaTV-Fast.m3u",
-      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Fast.m3u"
+      "name": "Kimentanm",
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+    },
+    {
+      "name": "iptv-org 中国",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
     }
   ]
 }
