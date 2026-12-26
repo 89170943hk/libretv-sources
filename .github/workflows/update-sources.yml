@@ -37,7 +37,7 @@ permissions:
 
 concurrency:
   group: update-libretv-sources
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -47,6 +47,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -103,19 +105,46 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add sources.json report.txt
-          if [ -f upstream-pool.json ]; then
-            git add upstream-pool.json
-          fi
-
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
           VOD=$(node -e "const d=require('./sources.json'); console.log((d.sources||[]).length)")
           LIVE=$(node -e "const d=require('./sources.json'); console.log((d.liveSources||[]).length)")
           POOL=$(node -e "const d=require('./upstream-pool.json'); console.log((d.entries||[]).length)" 2>/dev/null || echo 0)
 
-          git commit -m "chore: update sources (vod: ${VOD}, live: ${LIVE}, pool: ${POOL})"
-          git push
+          mkdir -p /tmp/generated
+          cp sources.json report.txt /tmp/generated/
+          if [ -f upstream-pool.json ]; then
+            cp upstream-pool.json /tmp/generated/
+          fi
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            cp /tmp/generated/sources.json ./sources.json
+            cp /tmp/generated/report.txt ./report.txt
+            if [ -f /tmp/generated/upstream-pool.json ]; then
+              cp /tmp/generated/upstream-pool.json ./upstream-pool.json
+            fi
+
+            git add sources.json report.txt
+            if [ -f upstream-pool.json ]; then
+              git add upstream-pool.json
+            fi
+
+            if git diff --cached --quiet; then
+              echo "No changes to commit"
+              exit 0
+            fi
+
+            git commit -m "chore: update sources (vod: ${VOD}, live: ${LIVE}, pool: ${POOL})"
+
+            if git push origin main; then
+              echo "Push succeeded"
+              exit 0
+            fi
+
+            echo "Push rejected, retry attempt ${attempt}..."
+            sleep 5
+          done
+
+          echo "Failed to push after retries"
+          exit 1
