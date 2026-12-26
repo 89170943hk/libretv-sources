@@ -1,74 +1,90 @@
-name: update-sources
+name: Update LibreTV Sources
 
 on:
   schedule:
-    - cron: '0 3 * * *'          # 每天凌晨3点；想每小时改 '0 * * * *'
-  workflow_dispatch:             # 允许手动触发
+    # 每 6 小时运行一次，错开 UTC 整点（UTC 01:17 = 北京时间 09:17）
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      skip_probe:
+        description: '跳过探活（仅调试用）'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
   push:
-    branches: [ main ]
-    paths-ignore:                # bot 改结果文件时不再触发，避免自激循环
-      - 'sources.json'
-      - 'report.txt'
+    paths:
+      - 'build-sources.mjs'
+      - '.github/workflows/update-sources.yml'
+      - 'upstreams.json'
 
 permissions:
   contents: write
 
 concurrency:
-  group: update-sources
-  cancel-in-progress: false
+  group: update-libretv-sources
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: true
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '20'     # ≥18 才有内置 fetch / AbortSignal.timeout
+          node-version: '20'
 
-      - name: Build source list
-        run: node build-sources.mjs
+      - name: Build sources
         env:
-          ENABLE_DISCOVER: '1'   # 开启自动发现层
-          MAX_CANDIDATES: '120'  # 单轮最多测多少个，控时长
-          EXCLUDE_ADULT: '1'     # 结果里剔除成人源
-          # ↓↓↓ 把下面两行的注释去掉，填入你按第二节方法核验过的真实地址 ↓↓↓
-          # DISCOVER_SEEDS: 'https://raw.githubusercontent.com/作者/仓库/分支/文件.txt'
-          # REMOTE_LISTS:   'https://raw.githubusercontent.com/作者/仓库/分支/文件.json'
-          # 多个地址用英文逗号分隔。留空则只跑内置候选，不会报错。
+          SKIP_PROBE: ${{ github.event.inputs.skip_probe || 'false' }}
+        run: node build-sources.mjs
 
-      - name: Commit if changed
+      - name: Validate sources.json
         run: |
-          set -euo pipefail
+          node -e "
+          const fs = require('fs');
+          const data = JSON.parse(fs.readFileSync('sources.json', 'utf8'));
+          if (!Array.isArray(data.sources) || !Array.isArray(data.liveSources)) {
+            throw new Error('sources.json 格式不正确');
+          }
+          if (data.sources.length === 0) {
+            throw new Error('点播源为空，停止提交');
+          }
+          if (data.liveSources.length === 0) {
+            console.warn('警告：直播源为空');
+          }
+          console.log('Validated: vod=' + data.sources.length + ', live=' + data.liveSources.length);
+          "
 
-          git config user.name  "github-actions[bot]"
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sources-report
+          path: report.txt
+          retention-days: 14
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add sources.json report.txt || true
+          git add sources.json report.txt
 
           if git diff --cached --quiet; then
-            echo "无变化，跳过提交"
+            echo "No changes to commit"
             exit 0
           fi
 
-          git commit -m "chore: 更新 sources.json ($(date +%F))"
-          git pull --rebase origin main
+          VOD=$(node -e "const d=require('./sources.json'); console.log((d.sources||[]).length)")
+          LIVE=$(node -e "const d=require('./sources.json'); console.log((d.liveSources||[]).length)")
 
-          pushed=0
-          for i in 1 2 3; do
-            if git push origin HEAD:main; then
-              pushed=1
-              break
-            fi
-            echo "push 第 $i 次失败，重新 rebase 后重试..."
-            git pull --rebase origin main
-          done
-
-          if [ "$pushed" -ne 1 ]; then
-            echo "多次重试仍失败，使用 --force-with-lease 强制覆盖"
-            git push --force-with-lease origin HEAD:main
-          fi
+          git commit -m "chore: update sources (vod: ${VOD}, live: ${LIVE})"
+          git push
