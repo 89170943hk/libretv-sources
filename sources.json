@@ -18,8 +18,8 @@
       "isAdult": false
     },
     {
-      "name": "量子资源",
-      "url": "https://cj.lziapi.com/api.php/provide/vod",
+      "name": "最大资源",
+      "url": "https://zuidazy.me/api.php/provide/vod",
       "isAdult": false
     },
     {
@@ -28,10 +28,29 @@
       "isAdult": false
     },
     {
-      "name": "最大资源",
-      "url": "https://zuidazy.me/api.php/provide/vod",
+      "name": "量子资源",
+      "url": "https://cj.lziapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "红牛资源(新)",
+      "url": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "火狐资源",
+      "url": "https://hhzyapi.com/api.php/provide/vod",
       "isAdult": false
     }
   ],
-  "liveSources": []
+  "liveSources": [
+    {
+      "name": "IPTV-中国",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
+    },
+    {
+      "name": "IPTV-综合",
+      "url": "https://iptv-org.github.io/iptv/index.m3u"
+    }
+  ]
 }
