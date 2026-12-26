@@ -3,233 +3,128 @@
   "version": 2,
   "sources": [
     {
-      "name": "奥斯卡资源站",
-      "url": "https://aosikazy.com/api.php/provide/vod",
+      "name": "[主] 金鹰点播",
+      "url": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
       "isAdult": false
     },
     {
-      "name": "麻豆资源站",
-      "url": "https://91md.me/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "155资源站",
-      "url": "https://155api.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "U酷影视",
-      "url": "https://api.ukuapi88.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "滴滴资源站",
-      "url": "https://api.ddapi.cc/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "黄色仓库资源",
+      "name": "[主] 黄色仓库资源",
       "url": "https://hsckzy888.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "越南资源站",
-      "url": "https://api.vnzyz.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "森林资源站",
+      "name": "[主] 森林资源站",
       "url": "https://slapibf.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "索尼采集站",
-      "url": "https://suonizy.net/api.php/provide/vod",
+      "name": "[主] 🎬电影天堂",
+      "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "JKUN资源站",
-      "url": "https://jkunzyapi.com/api.php/provide/vod",
+      "name": "[主] 155资源站",
+      "url": "https://155api.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "黑料资源站",
-      "url": "https://heiliaozyapi.com/api.php/provide/vod",
+      "name": "[主] 大众资源",
+      "url": "https://cdn.dzzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "玉兔资源站",
-      "url": "https://apiyutu.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "小鸡资源站",
-      "url": "https://api.xiaojizy.live/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "杏吧资源站",
-      "url": "https://json.xingba222.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "老色X资源站",
-      "url": "https://apilsbzy1.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "番号资源站",
-      "url": "http://fhapi9.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "新极品",
-      "url": "https://jipinvip1.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "樱花资源站",
-      "url": "https://m3u8.apiyhzy.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "大X子资源站",
-      "url": "https://apidanaizi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "番茄资源站",
-      "url": "https://fqzy.me/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "优质资源",
-      "url": "https://api.yzzy-api.com/inc/api_mac10.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "樱花资源",
+      "name": "[主] 樱花资源",
       "url": "https://yhzy.cc/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "桃花资源站",
-      "url": "https://thzy1.me/api.php/provide/vod",
+      "name": "[主] MG资源",
+      "url": "https://caiji.mgzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "辣椒资源站",
-      "url": "https://apilj.com/api.php/provide/vod",
+      "name": "[备] 非凡资源②",
+      "url": "https://ffzy5.tv/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "精品X资源站",
-      "url": "https://www.jingpinx.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "奶香香资源站",
-      "url": "https://naixxzy.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "乐播资源站",
+      "name": "[备] 乐播资源站",
       "url": "https://lbapi9.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "鲨鱼资源站",
-      "url": "https://shayuapi.com/api.php/provide/vod",
+      "name": "[备] 无尽资源③",
+      "url": "https://api.wujinapi.net/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "🐉┃索尼┃高清·ok线路1",
-      "url": "https://suoniapi.com/api.php/provide/vod/?ac=list",
+      "name": "[备] 🎬暴风资源",
+      "url": "https://bfzy2.tv/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "索尼┃采集",
-      "url": "https://suoniapi.com/api.php/provide/vod",
+      "name": "[备] 爱坤资源",
+      "url": "https://ikunzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "母鸡资源(主站)",
-      "url": "https://mujiziyuan.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "如意资源",
-      "url": "https://cj.rycjapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "U酷资源",
-      "url": "https://api.ukuapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "母鸡资源(镜像)",
-      "url": "https://mujiziyuan01.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "母鸡资源",
-      "url": "https://mujiziyuan00.com/api.php/provide/vod",
+      "name": "[备] 番号资源站",
+      "url": "http://fhapi9.com/api.php/provide/vod",
       "isAdult": false
     }
   ],
   "liveSources": [
     {
-      "name": "iptv-org 新闻",
-      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
-    },
-    {
       "name": "iptv-org 全球",
       "url": "https://iptv-org.github.io/iptv/index.m3u"
     },
     {
-      "name": "zbds · IPv4备用(txt)",
-      "url": "https://live.zbds.top/tv/iptv4.txt"
+      "name": "Guovin · 国内IPv4",
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u"
     },
     {
-      "name": "Guovin 国内IPv4",
-      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u"
+      "name": "iptv-org 新闻",
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
     },
     {
       "name": "iptv-org 中文",
       "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
     },
     {
-      "name": "IPTV 直播（自动镜像·点开即看）",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u"
-    },
-    {
       "name": "YueChan 港澳台海外",
       "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
+    },
+    {
+      "name": "IPTV 直播（自动镜像·点开即看）",
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u"
     },
     {
       "name": "YueChan · 港澳台海外",
       "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
     },
     {
+      "name": "zbds IPTV4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u"
+    },
+    {
       "name": "aptv · 综合直播",
       "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u"
     },
     {
-      "name": "zbds IPTV4",
-      "url": "https://live.zbds.top/tv/iptv4.m3u"
+      "name": "zbds · IPv4备用(txt)",
+      "url": "https://live.zbds.top/tv/iptv4.txt"
     },
     {
       "name": "国产直播 (xykt)",
       "url": "https://xykt-fix.github.io/unf.m3u"
     },
     {
-      "name": "Supprise",
-      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
-    },
-    {
       "name": "24live",
       "url": "https://urlzf.zone.id/iptv-api/output/user_result.m3u"
+    },
+    {
+      "name": "Supprise",
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
     },
     {
       "name": "综合直播",
@@ -240,68 +135,40 @@
       "url": "https://sub.ottiptv.cc/yylunbo.m3u"
     },
     {
-      "name": "斗鱼一起看",
-      "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
-    },
-    {
       "name": "虎牙一起看",
       "url": "https://sub.ottiptv.cc/huyayqk.m3u"
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
     },
     {
       "name": "Kimentanm",
       "url": "https://qist.wyfc.qzz.io/xiaosa/json/iptv.m3u"
     },
     {
+      "name": "Kimentanm",
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+    },
+    {
+      "name": "mytv-sources / live-MediaTV-Slow.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Slow.m3u"
+    },
+    {
       "name": "vbskycn IPTV",
       "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
+    },
+    {
+      "name": "mytv-sources / live-MediaTV-Normal.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Normal.m3u"
     },
     {
       "name": "libretv-sources / live.slim.m3u",
       "url": "https://raw.githubusercontent.com/glg0755/libretv-sources/main/live.slim.m3u"
     },
     {
-      "name": "4K专区",
-      "url": "https://gist.githubusercontent.com/yifanwang-yet/c2c9263066c0c5d20f50ce9b31d40e7e/raw/libretv-4k.m3u"
-    },
-    {
-      "name": "iptv-org 中国",
-      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
-    },
-    {
-      "name": "YanG Gather",
-      "url": "https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u"
-    },
-    {
-      "name": "Guovin · 全量(含IPv6)",
-      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u"
-    },
-    {
-      "name": "suxuang · 国内IPv4",
-      "url": "https://cdn.jsdelivr.net/gh/suxuang/myIPTV@main/ipv4.m3u"
-    },
-    {
-      "name": "fanmingming · IPv6专用",
-      "url": "https://cdn.jsdelivr.net/gh/fanmingming/live@main/tv/m3u/ipv6.m3u"
-    },
-    {
-      "name": "SAO0",
-      "url": "https://raw.liucn.cc/box/libs/tv/tvlive.txt"
-    },
-    {
-      "name": "live",
-      "url": "http://xhztv.top/xhz/live.txt"
-    },
-    {
-      "name": "范明明•ipv6",
-      "url": "https://live.fanmingming.com/tv/m3u/ipv6.m3u"
-    },
-    {
-      "name": "libretv-sources / live.m3u",
-      "url": "https://raw.githubusercontent.com/tribar218/libretv-sources/main/live.m3u"
-    },
-    {
-      "name": "libretv-sources / live.m3u",
-      "url": "https://raw.githubusercontent.com/glg0755/libretv-sources/main/live.m3u"
+      "name": "mytv-sources / live-MediaTV-Fast.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Fast.m3u"
     }
   ]
 }
