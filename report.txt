@@ -1,50 +1,66 @@
 LibreTV Sources Update Report
-Generated At: 2026-12-26T13:12:58.460Z
+Generated At: 2026-12-26T13:38:23.991Z
 Mode: strict-probe
+GitHub Token: no
 
-[Upstreams]
-Total: 14 | Success: 5 | Failed: 9
+[Pool]
+Total: 31 | Active: 26 | Probation: 5 | Disabled: 0
+Seeds/Manual Added To Pool: 25
+
+[Discovery]
+Enabled: yes
+Repos Found: 6 | Repos Checked: 0 | New Added: 6
+API Search Calls: 1/1 | Contents Calls: 0/2
+Rate Limit Remaining: 9 / 10
+Stopped By Rate Limit: no
+
+[Upstreams This Run]
+Total: 13 | Success: 9 | Failed: 4
 
 [VOD]
-Candidates: 56
-Strict Alive: 7
-Fallback Added: 8
-Final Selected: 15
+Candidates: 137
+Strict Alive: 36
+Fallback Added: 0
+Final Selected: 36
 
 [LIVE]
-Candidates: 77
-Strict Alive: 58
+Candidates: 83
+Strict Alive: 60
 Fallback Added: 0
-Final Selected: 35
+Final Selected: 40
 
 [Top VOD]
-1. 索尼┃采集 | 116ms | items=20 | origin=history
-2. 🐧 U酷 | 234ms | items=20 | origin=history
-3. [1457KB/s|305ms|稳] 索尼资源 | 262ms | items=20 | origin=history
-4. [553KB/s|560ms|稳] 🐝索尼资源 | 373ms | items=20 | origin=history
-5. 虎牙资源 | 462ms | items=20 | origin=history
-6. 🌸 樱花 | 715ms | items=20 | origin=history
-7. [13752KB/s|386ms|稳] 奶香 | 采集 | 1216ms | items=50 | origin=history
+1. 奥斯卡资源站 | 477ms | items=50 | origin=libretv
+2. 麻豆资源站 | 221ms | items=30 | origin=libretv
+3. 黄色仓库资源 | 174ms | items=20 | origin=libretv
+4. U酷 | 331ms | items=20 | origin=libretv
+5. 越南资源站 | 358ms | items=20 | origin=libretv
+6. 滴滴资源站 | 402ms | items=20 | origin=libretv
+7. 优质资源 | 459ms | items=20 | origin=libretv
+8. 黑料资源站 | 962ms | items=50 | origin=libretv
+9. JKUN资源站 | 546ms | items=20 | origin=libretv
+10. 155资源站 | 558ms | items=20 | origin=libretv
 
 [Top LIVE]
-1. IPTV-综合 | 51ms | channels=837 | ipv6=false | origin=history
-2. Russia | 114ms | channels=318 | ipv6=false | origin=history
-3. output_all_merged | 119ms | channels=543 | ipv6=false | origin=history
-4. py_TV_output_ipv4_result | 123ms | channels=1191 | ipv6=false | origin=history
-5. tvbox_直播源_酷9 | 135ms | channels=1382 | ipv6=false | origin=history
-6. tvbox_直播源_live | 137ms | channels=1227 | ipv6=false | origin=history
-7. cn_all | 138ms | channels=411 | ipv6=false | origin=history
-8. tvbox_直播源_歌曲MV | 121ms | channels=309 | ipv6=false | origin=history
-9. USA | 144ms | channels=698 | ipv6=false | origin=history
-10. tvbox_直播源_yy轮播 | 146ms | channels=620 | ipv6=false | origin=history
+1. iptv-org 新闻 | 258ms | channels=769 | ipv6=false | origin=libretv
+2. zbds IPTV4 | 212ms | channels=293 | ipv6=false | origin=libretv
+3. iptv-org 中文 | 56ms | channels=250 | ipv6=false | origin=libretv
+4. Guovin · 国内IPv4 | 415ms | channels=473 | ipv6=false | origin=libretv
+5. 港澳台及海外 · YueChan | 80ms | channels=160 | ipv6=false | origin=libretv
+6. YueChan · 港澳台海外 | 284ms | channels=160 | ipv6=false | origin=libretv
+7. aptv · 综合直播 | 46ms | channels=122 | ipv6=false | origin=libretv
+8. tvbox_直播源_虎牙轮播 | 71ms | channels=503 | ipv6=false | origin=history
+9. tvbox_直播源_yy轮播 | 74ms | channels=620 | ipv6=false | origin=history
+10. ITV | 74ms | channels=636 | ipv6=false | origin=history
 
 [Failed Upstreams]
-- [tvbox] https://raw.githubusercontent.com/liu673cn/box/main/m.json -> invalid-json
-- [libretv] https://raw.githubusercontent.com/haojun19980728-prog/libretv-source-list/main/sources.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/rss1126/libretv-sources/main/sources.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/ingl2/yingshi/main/sources.json -> HTTP 404
-- [libretv] https://raw.githubusercontent.com/SimonDu2020/libretv-source-list/main/sources.json -> HTTP 404
-- [tvbox] https://raw.githubusercontent.com/qist/tvbox/master/tvbox.json -> HTTP 404
-- [tvbox] https://raw.githubusercontent.com/gaotianliuyun/gao/master/0822.json -> HTTP 404
-- [tvbox] https://raw.githubusercontent.com/niubihu1/tvbox/main/tvbox.json -> HTTP 404
-- [tvbox] https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/config.json -> HTTP 404
+- [seed/tvbox] https://raw.githubusercontent.com/a97083435/tvboxniu/main/tvbox.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/loloshilele/libretv-sources/main/sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/loloshilele/libretv-sources/main/libretv-sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/ppza2/libretv-sources/main/libretv-sources.json -> HTTP 404
+
+[Disabled / Low Quality Pool Entries]
+(none)
+
+[API Errors]
+(none)
