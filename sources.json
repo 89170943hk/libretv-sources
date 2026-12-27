@@ -3,172 +3,602 @@
   "version": 2,
   "sources": [
     {
-      "name": "[主] 高清资源",
-      "url": "https://api.yzzy-api.com/inc/apijson.php",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 金鹰点播",
-      "url": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 155资源站",
-      "url": "https://155api.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 森林资源站",
-      "url": "https://slapibf.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 无尽资源②",
-      "url": "https://api.wujinapi.cc/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] 🎬电影天堂",
-      "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
-      "isAdult": false
-    },
-    {
-      "name": "[主] MG资源",
+      "name": "[81分|534ms|4K] MG资源",
       "url": "https://caiji.mgzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[主] 黄色仓库资源",
-      "url": "https://hsckzy888.com/api.php/provide/vod",
+      "name": "[80分|108ms|超清] 优质资源",
+      "url": "https://api.yzzy-api.com/inc/api_mac10.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[备] 大众资源",
-      "url": "https://cdn.dzzyapi.com/api.php/provide/vod",
+      "name": "[80分|463ms|蓝光] 番号资源站",
+      "url": "http://fhapi9.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[77分|171ms|HD] 黄色仓库",
+      "url": "https://hsckzy.xyz/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[76分|103ms|HLS] 金鹰资源(hls)",
+      "url": "http://jyzyapi.com/provide/vod/from/jinyingm3u8",
       "isAdult": false
     },
     {
-      "name": "[备] 樱花资源",
-      "url": "https://yhzy.cc/api.php/provide/vod",
+      "name": "[76分|290ms|HD] 非凡资源②",
+      "url": "https://ffzy5.tv/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[备] JKUN资源站",
+      "name": "[76分|292ms|HD] 🎬电影天堂",
+      "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[76分|754ms|超清] 优质资源",
+      "url": "https://api.yyzy-tv.vip/inc/apijson.php",
+      "isAdult": false
+    },
+    {
+      "name": "[76分|199ms|HLS] 最大资源",
+      "url": "http://api.zuidapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[75分|296ms|HLS] 森林资源站",
+      "url": "https://slapibf.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[75分|311ms|HLS] 无尽资源",
+      "url": "https://api.wujinapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[75分|514ms|HD] 155资源站",
+      "url": "https://155api.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[74分|308ms|HLS] 量子資源",
+      "url": "http://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+      "isAdult": false
+    },
+    {
+      "name": "[74分|614ms|HD] JKUN资源站",
       "url": "https://jkunzyapi.com/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[备] 番号资源站",
-      "url": "http://fhapi9.com/api.php/provide/vod",
+      "name": "[74分|963ms|HD] 黑料",
+      "url": "https://www.heiliaozyapi.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[74分|624ms|HD] 大X子资源站",
+      "url": "https://apidanaizi.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[74分|617ms|HLS] 🕹️淘片┃采集·ok线路1",
+      "url": "https://taopianapi.com/cjapi/mc/vod/json.html",
       "isAdult": false
     },
     {
-      "name": "[备] 杏吧资源站",
+      "name": "[74分|502ms|HLS] 杏吧资源站",
       "url": "https://json.xingba222.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[73分|666ms|HD] 滴滴资源站",
+      "url": "https://api.ddapi.cc/api.php/provide/vod",
       "isAdult": false
     },
     {
-      "name": "[备] 滴滴资源站",
-      "url": "https://api.ddapi.cc/api.php/provide/vod",
+      "name": "[73分|671ms|HD] 大众资源",
+      "url": "https://cdn.dzzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[73分|682ms|HD] 樱花资源",
+      "url": "https://yhzy.cc/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[73分|788ms|HD] 豆豆资源站",
+      "url": "https://api.douapi.cc/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[73分|797ms|HD] 鲨鱼资源站",
+      "url": "https://shayuapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[73分|504ms|HD] 黄av资源站",
+      "url": "https://www.pgxdy.com/api/json.php",
+      "isAdult": true
+    },
+    {
+      "name": "[73分|1249ms|HD] 暴风资源",
+      "url": "https://bfzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[71分|821ms|HLS] 速博资源",
+      "url": "https://subocaiji.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[71分|933ms|HD] 白嫖资源站",
+      "url": "https://www.kxgav.com/api/json.php",
+      "isAdult": true
+    },
+    {
+      "name": "[71分|1025ms|HD] 香X儿资源站",
+      "url": "https://www.gdlsp.com/api/json.php",
+      "isAdult": true
+    },
+    {
+      "name": "[71分|1075ms|HD] 乐播资源站",
+      "url": "https://lbapi9.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[70分|1038ms|HLS] 爱坤资源",
+      "url": "https://ikunzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[69分|965ms|HD] 辣椒资源站",
+      "url": "https://apilj.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[69分|1171ms|HLS] 桃花资源站",
+      "url": "https://thzy1.me/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[69分|731ms] 麻豆资源站",
+      "url": "https://91md.me/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[69分|1197ms|HLS] 番茄资源站",
+      "url": "https://fqzy.me/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[69分|759ms|HLS] 魔都资源",
+      "url": "https://www.mdzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[68分|753ms|HLS] 老色X资源站",
+      "url": "https://apilsbzy1.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[67分|583ms|HLS] U酷影视",
+      "url": "https://api.ukuapi88.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[67分|1694ms|HD] 久久资源",
+      "url": "https://caiji.jjzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[66分|978ms] 新极品资源站",
+      "url": "https://jipinvip1.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[66分|489ms] 美少女资源站",
+      "url": "https://www.msnii.com/api/json.php",
+      "isAdult": true
+    },
+    {
+      "name": "[65分|558ms] X水机资源站",
+      "url": "https://www.xrbsp.com/api/json.php",
+      "isAdult": true
+    },
+    {
+      "name": "[63分|2240ms|HD] 母鸡资源",
+      "url": "https://mujiziyuan00.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[63分|2124ms|HLS] 如意资源",
+      "url": "https://cj.rycjapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[62分|2383ms|HD] ITV07资源",
+      "url": "https://api.changzhang.tv/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[62分|2094ms] 小鸡资源站",
+      "url": "https://api.xiaojizy.live/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[61分|2031ms|HLS] 🍀┃巨量┃资源·1号VIP源",
+      "url": "https://api.juliang.live/api/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[59分|2649ms|HLS] 爱奇艺资源",
+      "url": "https://iqiyizyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[51分|182ms|HLS|重复] 虎牙资源",
+      "url": "https://www.huyaapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[51分|206ms|HLS|重复] 紅牛資源",
+      "url": "http://hongniuzy2.com/api.php/provide/vod/from/hnm3u8",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|823ms|HD|重复] 非凡资源",
+      "url": "https://api.ffzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|830ms|超清|重复] 高清资源",
+      "url": "https://api.yzzy-api.com/inc/apijson.php",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|255ms|HLS|重复] 金鹰点播③",
+      "url": "https://jyzyapi.com/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|299ms|HLS|重复] 红牛资源③",
+      "url": "https://www.hongniuzy3.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|300ms|HLS|重复] 极速资源",
+      "url": "https://jszyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[50分|312ms|HLS|重复] 红牛资源(hls)",
+      "url": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|369ms|HLS|重复] 🎬最大点播",
+      "url": "https://zuidazy.me/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|239ms|HD|重复] 🍀┃非凡┃资源·1号VIP源",
+      "url": "http://ffzy5.tv/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|393ms|HLS|重复] 最大资源(镜像)",
+      "url": "http://zuidazy.me/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|394ms|HLS|重复] 豪华资源",
+      "url": "https://hhzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|398ms|HLS|重复] 光速资源(hls)",
+      "url": "http://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|557ms|HD|重复] 黄色仓库资源",
+      "url": "https://hsckzy888.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[49分|444ms|HLS|重复] 无尽资源③",
+      "url": "https://api.wujinapi.net/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|445ms|HLS|重复] 无尽资源②",
+      "url": "https://api.wujinapi.cc/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|471ms|HLS|重复] 金鹰点播②",
+      "url": "https://jinyingzy.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|922ms|HLS|重复] 金鹰资源",
+      "url": "https://jyzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|927ms|HLS|重复] 无尽资源",
+      "url": "https://api.wujinapi.me/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|633ms|HD|重复] 电影天堂",
+      "url": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|487ms|HLS|重复] 虎牙资源站",
+      "url": "https://huyazy.net/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[49分|346ms|HD|重复] 🥗┃非凡┃资源·ok线路1",
+      "url": "http://ffzy1.tv/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[48分|396ms|HD|重复] 🍀┃天堂┃资源·1号VIP源",
+      "url": "https://api.dyttcj.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[48分|700ms|HD|重复] 非凡资源",
+      "url": "http://cj.ffzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[48分|253ms|HLS|重复] 🐯虎牙采集·ok线路1",
+      "url": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+      "isAdult": false
+    },
+    {
+      "name": "[48分|1025ms|HLS|重复] 光速资源",
+      "url": "https://api.guangsuapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[48分|581ms|HLS|重复] 杏吧",
+      "url": "https://xingba222.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[48分|1068ms|HLS|重复] 红牛资源",
+      "url": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|85ms|重复] 金鹰点播",
+      "url": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|1177ms|HLS|重复] 最大资源",
+      "url": "https://api.zuidapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|1346ms|超清|重复] 1080资源库",
+      "url": "https://api.1080zyku.com/inc/apijson.php",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|908ms|HD|重复] 🎬暴风资源",
+      "url": "https://bfzy2.tv/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|779ms|HLS|重复] 红牛资源站",
+      "url": "http://hongniuzy2.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[47分|1280ms|HD|重复] 黑料资源站",
+      "url": "https://heiliaozyapi.com/api.php/provide/vod",
+      "isAdult": true
+    },
+    {
+      "name": "[45分|861ms|HLS|重复] 量子资源",
+      "url": "http://cj.lziapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[45分|1345ms|HLS|重复] 量子资源",
+      "url": "https://cj.lziapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[44分|1157ms|HLS|重复] 豪华资源站",
+      "url": "https://haohuazy.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[44分|1338ms|HD|重复] 非凡资源",
+      "url": "https://cj.ffzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[44分|1204ms|HLS|重复] 速播资源",
+      "url": "https://subocj.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|861ms|HLS|重复] 🥑┃量子┃资源·ok线路1",
+      "url": "https://lzizy1.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|717ms|重复] 360资源(镜像)",
+      "url": "https://360zyzz.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|852ms|HLS|重复] 魔都资源(b)",
+      "url": "https://mdzyapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|1374ms|HLS|重复] 新狼资源",
+      "url": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|888ms|HLS|重复] 魔都资源(c)",
+      "url": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|765ms|HLS|重复] 玉兔资源站",
+      "url": "https://apiyutu.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[43分|514ms|重复] 🦚360┃采集·荐片",
+      "url": "https://360zy.com/api.php/provide/vod?",
+      "isAdult": false
+    },
+    {
+      "name": "[42分|1396ms|HLS|重复] 量子资源3",
+      "url": "https://lzizy8.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[41分|1067ms|重复] 精品X资源站",
+      "url": "https://www.jingpinx.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[40分|1717ms|HLS|重复] 爱坤资源",
+      "url": "https://ikunzy.vip/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[40分|816ms|HLS|重复] U酷资源",
+      "url": "https://api.ukuapi.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[37分|2375ms|HD|重复] 母鸡资源(镜像)",
+      "url": "https://mujiziyuan01.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[36分|2481ms|HD|重复] 母鸡资源(主站)",
+      "url": "https://mujiziyuan.com/api.php/provide/vod",
+      "isAdult": false
+    },
+    {
+      "name": "[36分|2255ms|HLS|重复] 量子资源2",
+      "url": "https://cj.lzcaiji.com/api.php/provide/vod",
       "isAdult": false
     }
   ],
   "liveSources": [
     {
-      "name": "iptv-org 全球",
-      "url": "https://iptv-org.github.io/iptv/index.m3u"
-    },
-    {
-      "name": "Guovin · 国内IPv4",
-      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u"
-    },
-    {
-      "name": "iptv-org 新闻",
-      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
-    },
-    {
-      "name": "IPTV 直播（自动镜像·点开即看）",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u"
-    },
-    {
-      "name": "iptv-org 中文",
-      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
-    },
-    {
-      "name": "zbds IPTV4",
-      "url": "https://live.zbds.top/tv/iptv4.m3u"
-    },
-    {
-      "name": "YueChan · 港澳台海外",
-      "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
-    },
-    {
-      "name": "YueChan 港澳台海外",
-      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
-    },
-    {
-      "name": "aptv · 综合直播",
-      "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u"
-    },
-    {
-      "name": "zbds · IPv4备用(txt)",
-      "url": "https://live.zbds.top/tv/iptv4.txt"
-    },
-    {
-      "name": "国产直播 (xykt)",
-      "url": "https://xykt-fix.github.io/unf.m3u"
-    },
-    {
-      "name": "24live",
-      "url": "https://urlzf.zone.id/iptv-api/output/user_result.m3u"
-    },
-    {
-      "name": "综合直播",
-      "url": "http://193.123.86.190:14888/TV/iptv.php"
-    },
-    {
-      "name": "Supprise",
-      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
-    },
-    {
-      "name": "YY轮播",
-      "url": "https://sub.ottiptv.cc/yylunbo.m3u"
-    },
-    {
-      "name": "斗鱼一起看",
-      "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
-    },
-    {
-      "name": "虎牙一起看",
-      "url": "https://sub.ottiptv.cc/huyayqk.m3u"
-    },
-    {
-      "name": "Kimentanm",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
-    },
-    {
-      "name": "Kimentanm",
-      "url": "https://qist.wyfc.qzz.io/xiaosa/json/iptv.m3u"
-    },
-    {
-      "name": "libretv-sources / live.m3u",
-      "url": "https://raw.githubusercontent.com/bojack1126/libretv-sources/main/live.m3u"
-    },
-    {
-      "name": "mytv-sources / live-MediaTV-Slow.m3u",
-      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Slow.m3u"
-    },
-    {
-      "name": "vbskycn IPTV",
+      "name": "[84分|149ms|304台] vbskycn IPTV",
       "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
     },
     {
-      "name": "libretv-sources / live.slim.m3u",
+      "name": "[82分|53ms|837台] iptv-org 全球",
+      "url": "https://iptv-org.github.io/iptv/index.m3u"
+    },
+    {
+      "name": "[82分|54ms|304台] zbds IPTV4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u"
+    },
+    {
+      "name": "[81分|140ms|768台] iptv-org 新闻",
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
+    },
+    {
+      "name": "[81分|152ms|164台] iptv-org 中国",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
+    },
+    {
+      "name": "[81分|121ms|278台] IPTV 直播（自动镜像·点开即看）",
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u"
+    },
+    {
+      "name": "[80分|181ms|250台] iptv-org 中文",
+      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
+    },
+    {
+      "name": "[79分|134ms|123台] YanG Gather",
+      "url": "https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u"
+    },
+    {
+      "name": "[78分|98ms|160台] YueChan 港澳台海外",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
+    },
+    {
+      "name": "[78分|495ms|576台] 24live",
+      "url": "https://urlzf.zone.id/iptv-api/output/user_result.m3u"
+    },
+    {
+      "name": "[77分|120ms|513台] libretv-sources / live.m3u",
+      "url": "https://raw.githubusercontent.com/bojack1126/libretv-sources/main/live.m3u"
+    },
+    {
+      "name": "[77分|152ms|1141台] mytv-sources / live-MediaTV-Slow.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Slow.m3u"
+    },
+    {
+      "name": "[77分|996ms|473台] Guovin · 国内IPv4",
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u"
+    },
+    {
+      "name": "[77分|152ms|278台] libretv-sources / live.slim.m3u",
       "url": "https://raw.githubusercontent.com/glg0755/libretv-sources/main/live.slim.m3u"
     },
     {
-      "name": "mytv-sources / live-MediaTV-Normal.m3u",
+      "name": "[76分|317ms|1215台] mytv-sources / live-MediaTV-Normal.m3u",
       "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Normal.m3u"
+    },
+    {
+      "name": "[76分|761ms|767台] Supprise",
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
+    },
+    {
+      "name": "[76分|465ms|160台] YueChan · 港澳台海外",
+      "url": "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"
+    },
+    {
+      "name": "[76分|419ms|222台] 综合直播",
+      "url": "http://193.123.86.190:14888/TV/iptv.php"
+    },
+    {
+      "name": "[76分|399ms|1195台] mytv-sources / live-MediaTV-Fast.m3u",
+      "url": "https://raw.githubusercontent.com/zjhstack/mytv-sources/main/live-MediaTV-Fast.m3u"
+    },
+    {
+      "name": "[76分|1213ms|394台] zbds · IPv4备用(txt)",
+      "url": "https://live.zbds.top/tv/iptv4.txt"
+    },
+    {
+      "name": "[76分|825ms|547台] YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u"
+    },
+    {
+      "name": "[75分|960ms|907台] 斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u"
+    },
+    {
+      "name": "[75分|458ms|122台] aptv · 综合直播",
+      "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u"
+    },
+    {
+      "name": "[75分|1073ms|953台] 虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u"
     }
   ]
 }
