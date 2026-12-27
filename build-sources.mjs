@@ -21,12 +21,9 @@ const VOD_PROBE_KEYWORDS = (process.env.VOD_PROBE_KEYWORDS || '电影,电视剧,
   .filter(Boolean);
 
 const CONFIG = {
-  // LibreTV 单文件上限：点播 100，直播 50
-  // 不再主动砍成主8备6，可用源尽量全保留，按评分排序
   maxVod: Number(process.env.MAX_VOD || 100),
   maxLive: Number(process.env.MAX_LIVE || 50),
 
-  // 极端情况才用历史源保底，避免空列表
   minVodFallback: 3,
   minLiveFallback: 2,
 
@@ -38,6 +35,10 @@ const CONFIG = {
   timeoutVodMs: 6000,
   timeoutLiveMs: 8000,
 
+  // 尝试 HTTP -> HTTPS 时的短超时
+  httpsProbeTimeoutMs: Number(process.env.HTTPS_PROBE_TIMEOUT_MS || 3500),
+  upgradeHttpToHttps: process.env.NO_HTTPS_UPGRADE !== '1',
+
   maxJsonBytes: 4 * 1024 * 1024,
   maxVodProbeBytes: 512 * 1024,
   maxLiveBytes: 180 * 1024,
@@ -46,14 +47,12 @@ const CONFIG = {
   maxLiveCandidates: 220,
   maxMultiRepoFetch: 8,
 
-  // 重复标记（不删除）
   titleSampleLimit: 20,
   titleSimilarityThreshold: 0.82,
   minTitlesForSimilarity: 5,
   dupPenalty: 25,
   listOnlyPenalty: 18,
 
-  // pool / discovery limits
   maxConfigUpstreamsPerRun: 28,
   maxNewDiscoveredPerRun: 6,
   maxProbationPerRun: 4,
@@ -165,6 +164,18 @@ function normalizeHttpUrl(raw) {
   }
 }
 
+function toHttpsVariant(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'http:') return null;
+    if (u.port === '80') u.port = '';
+    u.protocol = 'https:';
+    return u.toString().replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+}
+
 function normalizeVodRoot(rawUrl) {
   try {
     const u = new URL(rawUrl);
@@ -177,9 +188,10 @@ function normalizeVodRoot(rawUrl) {
 
 function stripDisplayPrefix(name) {
   let n = String(name || '');
-  const re = /^\[[^\]]*(?:分|ms|台|主|备|重复|保底|仅目录|HLS|4K|蓝光|超清|HD|SD)[^\]]*\]\s*/i;
+  const re =
+    /^\[[^\]]*(?:分|ms|台|主|备|重复|保底|仅目录|HLS|4K|蓝光|超清|HD|SD|HTTPS|HTTP明文|HTTP|流明文)[^\]]*\]\s*/i;
   let guard = 0;
-  while (re.test(n) && guard < 5) {
+  while (re.test(n) && guard < 6) {
     n = n.replace(re, '');
     guard++;
   }
@@ -205,6 +217,7 @@ function makeDisplayName(name, meta = {}) {
   const parts = [];
   if (meta.score !== undefined) parts.push(`${Math.max(0, Math.round(meta.score))}分`);
   if (meta.latencyMs !== undefined) parts.push(`${meta.latencyMs}ms`);
+  if (meta.protocolTag) parts.push(meta.protocolTag);
   if (meta.qualityTag) parts.push(meta.qualityTag);
   if (meta.channels !== undefined) parts.push(`${meta.channels}台`);
   if (meta.ipv6) parts.push('v6');
@@ -213,7 +226,7 @@ function makeDisplayName(name, meta = {}) {
   if (meta.fallback) parts.push('保底');
 
   const prefix = parts.length ? `[${parts.join('|')}] ` : '';
-  return `${prefix}${cleanName(name, meta.fallbackUrl || '')}`.slice(0, 64);
+  return `${prefix}${cleanName(name, meta.fallbackUrl || '')}`.slice(0, 72);
 }
 
 function tryParseJson(text) {
@@ -351,7 +364,7 @@ function githubHeaders() {
   const h = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'LibreTV-Auto-Sources/3.2',
+    'User-Agent': 'LibreTV-Auto-Sources/3.3',
   };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
@@ -675,7 +688,6 @@ function extractCandidatesFromJson(data) {
   const pushVod = (name, rawUrl, isAdult = false) => {
     const url = normalizeHttpUrl(rawUrl);
     if (!url) return;
-    // 不再做敏感词/成人词硬过滤，isAdult 原样透传
     vod.push({ name: cleanName(name, url), url, isAdult: Boolean(isAdult) });
   };
 
@@ -967,40 +979,16 @@ function extractVodFingerprint(json, mode = 'search') {
   };
 }
 
-async function probeVod(cand) {
-  if (CONFIG.skipProbe) {
-    return {
-      ...cand,
-      alive: true,
-      latencyMs: 1,
-      items: 1,
-      classCount: 0,
-      freshCount: 1,
-      qualityTag: '',
-      qualityScore: 0,
-      listOnly: false,
-      fingerprint: {
-        titles: [],
-        titleSet: new Set(),
-        playFroms: [],
-        picHosts: [],
-        contentHash: `skip-${cand.url}`,
-        freshCount: 1,
-        listOnly: false,
-      },
-      rootKey: normalizeVodRoot(cand.url),
-      score: 10,
-      error: null,
-      probeKeyword: '',
-    };
-  }
+async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
+  const protocolScore = protocolTag === 'HTTPS' ? 8 : -8;
+  const httpsUpgraded =
+    baseUrl !== cand.url && baseUrl.startsWith('https://') && cand.url.startsWith('http://');
 
   let lastError = 'unknown';
   let lastLatency = 0;
   let lastItems = 0;
   let lastClass = 0;
 
-  // 1) 关键词搜索探活
   for (const keyword of VOD_PROBE_KEYWORDS) {
     const params = new URLSearchParams({
       ac: 'videolist',
@@ -1008,9 +996,9 @@ async function probeVod(cand) {
       pg: '1',
     }).toString();
 
-    const probeUrl = buildProbeUrl(cand.url, params);
+    const probeUrl = buildProbeUrl(baseUrl, params);
     const res = await fetchLimited(probeUrl, {
-      timeoutMs: CONFIG.timeoutVodMs,
+      timeoutMs,
       maxBytes: CONFIG.maxVodProbeBytes,
     });
 
@@ -1067,17 +1055,27 @@ async function probeVod(cand) {
     const { tag, score: qualityScore } = extractQualityTag(json.list);
 
     const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-    const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutVodMs) * 40;
+    const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 40;
     const itemScore = Math.min(15, Math.log10(listLen + classLen + 1) * 6);
     const freshRatio = listLen > 0 ? fp.freshCount / listLen : 0;
     const freshScore = freshRatio * 8;
     const titleRichness = Math.min(5, fp.titles.length / 4);
 
     const score =
-      originWeight + latencyScore + itemScore + qualityScore + freshScore + titleRichness;
+      originWeight +
+      latencyScore +
+      itemScore +
+      qualityScore +
+      freshScore +
+      titleRichness +
+      protocolScore;
 
     return {
       ...cand,
+      url: baseUrl,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded,
       alive: true,
       latencyMs: res.latencyMs,
       items: listLen,
@@ -1087,20 +1085,19 @@ async function probeVod(cand) {
       qualityScore,
       listOnly: false,
       fingerprint: fp,
-      rootKey: normalizeVodRoot(cand.url),
-      score,
+      rootKey: normalizeVodRoot(baseUrl),
+      score: Math.max(0, score),
       error: null,
       probeKeyword: keyword,
     };
   }
 
-  // 2) 兜底：不带关键词，仅列目录/最新列表
   const fallbackParams = ['ac=list', 'ac=videolist&pg=1'];
 
   for (const params of fallbackParams) {
-    const probeUrl = buildProbeUrl(cand.url, params);
+    const probeUrl = buildProbeUrl(baseUrl, params);
     const res = await fetchLimited(probeUrl, {
-      timeoutMs: CONFIG.timeoutVodMs,
+      timeoutMs,
       maxBytes: CONFIG.maxVodProbeBytes,
     });
 
@@ -1149,7 +1146,6 @@ async function probeVod(cand) {
 
     const fp = extractVodFingerprint(json, 'list');
 
-    // 从名称里粗略识别画质
     let tag = '';
     let qualityScore = 0;
     if (/4k|uhd/i.test(cand.name)) {
@@ -1164,16 +1160,25 @@ async function probeVod(cand) {
     }
 
     const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-    const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutVodMs) * 30;
+    const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 30;
     const itemScore = Math.min(10, Math.log10(listLen + classLen + 1) * 5);
 
     const score = Math.max(
       0,
-      originWeight + latencyScore + itemScore + qualityScore - CONFIG.listOnlyPenalty
+      originWeight +
+        latencyScore +
+        itemScore +
+        qualityScore +
+        protocolScore -
+        CONFIG.listOnlyPenalty
     );
 
     return {
       ...cand,
+      url: baseUrl,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded,
       alive: true,
       latencyMs: res.latencyMs,
       items: listLen,
@@ -1183,7 +1188,7 @@ async function probeVod(cand) {
       qualityScore,
       listOnly: true,
       fingerprint: fp,
-      rootKey: normalizeVodRoot(cand.url),
+      rootKey: normalizeVodRoot(baseUrl),
       score,
       error: null,
       probeKeyword: params,
@@ -1192,6 +1197,10 @@ async function probeVod(cand) {
 
   return {
     ...cand,
+    url: baseUrl,
+    origUrl: cand.url,
+    protocolTag,
+    httpsUpgraded,
     alive: false,
     latencyMs: lastLatency,
     items: lastItems,
@@ -1200,26 +1209,79 @@ async function probeVod(cand) {
   };
 }
 
-async function probeLive(cand) {
+async function probeVod(cand) {
   if (CONFIG.skipProbe) {
+    const protocolTag = cand.url.startsWith('https://') ? 'HTTPS' : 'HTTP明文';
     return {
       ...cand,
+      url: cand.url,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded: false,
       alive: true,
       latencyMs: 1,
-      channels: 10,
-      ipv6: false,
-      score: 20,
+      items: 1,
+      classCount: 0,
+      freshCount: 1,
+      qualityTag: '',
+      qualityScore: 0,
+      listOnly: false,
+      fingerprint: {
+        titles: [],
+        titleSet: new Set(),
+        playFroms: [],
+        picHosts: [],
+        contentHash: `skip-${cand.url}`,
+        freshCount: 1,
+        listOnly: false,
+      },
+      rootKey: normalizeVodRoot(cand.url),
+      score: 10,
       error: null,
+      probeKeyword: '',
     };
   }
 
-  const res = await fetchLimited(cand.url, {
-    timeoutMs: CONFIG.timeoutLiveMs,
+  const isHttp = cand.url.startsWith('http://');
+
+  if (isHttp && CONFIG.upgradeHttpToHttps) {
+    const httpsUrl = toHttpsVariant(cand.url);
+    if (httpsUrl) {
+      const httpsRes = await probeVodAtUrl(
+        cand,
+        httpsUrl,
+        'HTTPS',
+        CONFIG.httpsProbeTimeoutMs
+      );
+      if (httpsRes.alive) return httpsRes;
+    }
+  }
+
+  const protocolTag = cand.url.startsWith('https://') ? 'HTTPS' : 'HTTP明文';
+  return await probeVodAtUrl(cand, cand.url, protocolTag, CONFIG.timeoutVodMs);
+}
+
+async function probeLiveAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
+  const protocolScore = protocolTag === 'HTTPS' ? 8 : -8;
+  const httpsUpgraded =
+    baseUrl !== cand.url && baseUrl.startsWith('https://') && cand.url.startsWith('http://');
+
+  const res = await fetchLimited(baseUrl, {
+    timeoutMs,
     maxBytes: CONFIG.maxLiveBytes,
   });
 
   if (!res.ok) {
-    return { ...cand, alive: false, latencyMs: res.latencyMs, error: res.error };
+    return {
+      ...cand,
+      url: baseUrl,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded,
+      alive: false,
+      latencyMs: res.latencyMs,
+      error: res.error,
+    };
   }
 
   const text = res.text || '';
@@ -1228,6 +1290,10 @@ async function probeLive(cand) {
   if (!trimmed || /^<!doctype html/i.test(trimmed) || /^<html/i.test(trimmed)) {
     return {
       ...cand,
+      url: baseUrl,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded,
       alive: false,
       latencyMs: res.latencyMs,
       error: 'html-or-empty',
@@ -1244,6 +1310,10 @@ async function probeLive(cand) {
   if (!alive) {
     return {
       ...cand,
+      url: baseUrl,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded,
       alive: false,
       latencyMs: res.latencyMs,
       channels,
@@ -1252,18 +1322,25 @@ async function probeLive(cand) {
   }
 
   const ipv6 =
-    /ipv6/i.test(cand.url) ||
-    /\[[0-9a-f]{1,4}:/i.test(cand.url) ||
+    /ipv6/i.test(baseUrl) ||
+    /\[[0-9a-f]{1,4}:/i.test(baseUrl) ||
     /\[[0-9a-f]{1,4}:/i.test(text);
 
   const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-  const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutLiveMs) * 40;
+  const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 40;
   const channelScore = Math.min(30, Math.log10(channels + 1) * 12);
   const ipv6Penalty = ipv6 ? 15 : 0;
-  const score = Math.max(0, originWeight + latencyScore + channelScore - ipv6Penalty);
+  const score = Math.max(
+    0,
+    originWeight + latencyScore + channelScore - ipv6Penalty + protocolScore
+  );
 
   return {
     ...cand,
+    url: baseUrl,
+    origUrl: cand.url,
+    protocolTag,
+    httpsUpgraded,
     alive: true,
     latencyMs: res.latencyMs,
     channels,
@@ -1271,6 +1348,43 @@ async function probeLive(cand) {
     score,
     error: null,
   };
+}
+
+async function probeLive(cand) {
+  if (CONFIG.skipProbe) {
+    const protocolTag = cand.url.startsWith('https://') ? 'HTTPS' : 'HTTP明文';
+    return {
+      ...cand,
+      url: cand.url,
+      origUrl: cand.url,
+      protocolTag,
+      httpsUpgraded: false,
+      alive: true,
+      latencyMs: 1,
+      channels: 10,
+      ipv6: false,
+      score: 20,
+      error: null,
+    };
+  }
+
+  const isHttp = cand.url.startsWith('http://');
+
+  if (isHttp && CONFIG.upgradeHttpToHttps) {
+    const httpsUrl = toHttpsVariant(cand.url);
+    if (httpsUrl) {
+      const httpsRes = await probeLiveAtUrl(
+        cand,
+        httpsUrl,
+        'HTTPS',
+        CONFIG.httpsProbeTimeoutMs
+      );
+      if (httpsRes.alive) return httpsRes;
+    }
+  }
+
+  const protocolTag = cand.url.startsWith('https://') ? 'HTTPS' : 'HTTP明文';
+  return await probeLiveAtUrl(cand, cand.url, protocolTag, CONFIG.timeoutLiveMs);
 }
 
 function jaccardSimilarity(setA, setB) {
@@ -1348,8 +1462,10 @@ function markVodDuplicates(aliveList) {
     }
   }
 
-  const result = sorted.sort((a, b) => (b.score || 0) - (a.score || 0));
-  return { items: result, dupStats };
+  return {
+    items: sorted.sort((a, b) => (b.score || 0) - (a.score || 0)),
+    dupStats,
+  };
 }
 
 function markLiveDuplicates(aliveList) {
@@ -1390,12 +1506,14 @@ function selectFinal(aliveList, oldList, max, minFallback, type) {
       if (selected.length >= minFallback) break;
       const url = normalizeHttpUrl(item?.url || item?.api);
       if (!url || used.has(url)) continue;
+      const protocolTag = url.startsWith('https://') ? 'HTTPS' : 'HTTP明文';
       selected.push({
         name: cleanName(item?.name, url),
         url,
         origin: 'fallback-history',
         alive: false,
         fallback: true,
+        protocolTag,
         score: 1,
         latencyMs: 0,
         isAdult: Boolean(item?.isAdult),
@@ -1527,8 +1645,12 @@ function updatePoolAfterRun(poolMap, {
     e.lastCheckedAt = now;
     const alive =
       e.kind === 'vod'
-        ? vodProbed.some((x) => x.url === e.url && x.alive)
-        : liveProbed.some((x) => x.url === e.url && x.alive);
+        ? vodProbed.some(
+            (x) => (x.origUrl === e.url || x.url === e.url) && x.alive
+          )
+        : liveProbed.some(
+            (x) => (x.origUrl === e.url || x.url === e.url) && x.alive
+          );
 
     if (alive) {
       e.successCount = (e.successCount || 0) + 1;
@@ -1602,7 +1724,6 @@ async function main() {
   const liveMap = new Map();
   let order = 0;
 
-  // 1) 直接源（池中未禁用的 vod/live）
   const directCheckedUrls = new Set();
   for (const e of poolMap.values()) {
     if (e.kind !== 'vod' && e.kind !== 'live') continue;
@@ -1628,7 +1749,6 @@ async function main() {
     directCheckedUrls.add(e.url);
   }
 
-  // 2) 配置型上游
   const fetchResultsByUrl = new Map();
   const upstreamStats = [];
 
@@ -1683,7 +1803,6 @@ async function main() {
     }
   );
 
-  // 3) TVBox 多仓展开一层
   const fetchedUrlSet = new Set(configEntries.map((e) => e.url));
   const multiQueue = [];
 
@@ -1738,7 +1857,6 @@ async function main() {
     });
   }
 
-  // 4) 历史源也加入候选（重测，活着就保留，死了就淘汰）
   for (const item of existing.vod) {
     addCandidate(vodMap, item, 'history', order++);
   }
@@ -1746,14 +1864,12 @@ async function main() {
     addCandidate(liveMap, item, 'history', order++);
   }
 
-  // 5) 探活
   const vodCandidates = Array.from(vodMap.values()).slice(0, CONFIG.maxVodCandidates);
   const liveCandidates = Array.from(liveMap.values()).slice(0, CONFIG.maxLiveCandidates);
 
   const vodProbed = await mapPool(vodCandidates, CONFIG.concurrencyVod, probeVod);
   const liveProbed = await mapPool(liveCandidates, CONFIG.concurrencyLive, probeLive);
 
-  // 6) 更新池
   updatePoolAfterRun(poolMap, {
     fetchedEntries: configEntries,
     fetchResultsByUrl,
@@ -1762,14 +1878,12 @@ async function main() {
     directCheckedUrls,
   });
 
-  // 7) 仅对存活源标记重复（不删除，只扣分）
   const vodAlive = vodProbed.filter((x) => x.alive);
   const liveAlive = liveProbed.filter((x) => x.alive);
 
   const vodMarked = markVodDuplicates(vodAlive);
   const liveMarked = markLiveDuplicates(liveAlive);
 
-  // 8) 截断到 LibreTV 上限 + 极端保底
   const vodFinal = selectFinal(
     vodMarked.items,
     existing.vod,
@@ -1785,7 +1899,6 @@ async function main() {
     'live'
   );
 
-  // 9) 输出 sources.json
   const output = {
     name: 'LibreTV Auto Sources',
     version: 2,
@@ -1793,6 +1906,7 @@ async function main() {
       name: makeDisplayName(x.name, {
         score: x.score,
         latencyMs: x.latencyMs,
+        protocolTag: x.protocolTag,
         qualityTag: x.qualityTag,
         listOnly: x.listOnly,
         dup: x.dup,
@@ -1806,6 +1920,7 @@ async function main() {
       name: makeDisplayName(x.name, {
         score: x.score,
         latencyMs: x.latencyMs,
+        protocolTag: x.protocolTag,
         channels: x.channels,
         ipv6: x.ipv6,
         dup: x.dup,
@@ -1818,7 +1933,6 @@ async function main() {
 
   await fs.writeFile(OUTPUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
-  // 10) 输出池
   const poolOut = {
     version: 1,
     updatedAt: nowIso(),
@@ -1832,7 +1946,6 @@ async function main() {
   };
   await fs.writeFile(POOL_FILE, JSON.stringify(poolOut, null, 2) + '\n', 'utf8');
 
-  // 11) 报告
   const poolEntries = Array.from(poolMap.values());
   const poolActive = poolEntries.filter((e) => e.status === 'active').length;
   const poolProbation = poolEntries.filter((e) => e.status === 'probation').length;
@@ -1841,6 +1954,14 @@ async function main() {
   const upstreamOk = upstreamStats.filter((s) => s.ok).length;
   const upstreamFail = upstreamStats.length - upstreamOk;
 
+  const vodHttps = vodFinal.selected.filter((x) => x.protocolTag === 'HTTPS').length;
+  const vodHttp = vodFinal.selected.filter((x) => x.protocolTag === 'HTTP明文').length;
+  const liveHttps = liveFinal.selected.filter((x) => x.protocolTag === 'HTTPS').length;
+  const liveHttp = liveFinal.selected.filter((x) => x.protocolTag === 'HTTP明文').length;
+
+  const vodUpgraded = vodProbed.filter((x) => x.alive && x.httpsUpgraded).length;
+  const liveUpgraded = liveProbed.filter((x) => x.alive && x.httpsUpgraded).length;
+
   const topVod = vodFinal.selected
     .slice(0, 20)
     .map(
@@ -1848,6 +1969,7 @@ async function main() {
         `${i + 1}. ${makeDisplayName(x.name, {
           score: x.score,
           latencyMs: x.latencyMs,
+          protocolTag: x.protocolTag,
           qualityTag: x.qualityTag,
           listOnly: x.listOnly,
           dup: x.dup,
@@ -1863,6 +1985,7 @@ async function main() {
         `${i + 1}. ${makeDisplayName(x.name, {
           score: x.score,
           latencyMs: x.latencyMs,
+          protocolTag: x.protocolTag,
           channels: x.channels,
           ipv6: x.ipv6,
           dup: x.dup,
@@ -1874,7 +1997,7 @@ async function main() {
   const failedVod = vodProbed
     .filter((x) => !x.alive)
     .slice(0, 20)
-    .map((x) => `- ${x.name} | ${x.url} -> ${x.error || 'failed'}`)
+    .map((x) => `- ${x.name} | ${x.origUrl || x.url} -> ${x.error || 'failed'}`)
     .join('\n');
 
   const failedUpstreams = upstreamStats
@@ -1886,8 +2009,9 @@ async function main() {
   const report = [
     'LibreTV Sources Update Report',
     `Generated At: ${startedAt.toISOString()}`,
-    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (score-sort, no hard filter)`,
+    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (score-sort, no hard filter, https-first)`,
     `VOD Keywords: ${VOD_PROBE_KEYWORDS.join(', ')}`,
+    `HTTPS Upgrade: ${CONFIG.upgradeHttpToHttps ? 'enabled' : 'disabled'}`,
     `GitHub Token: ${GITHUB_TOKEN ? 'yes' : 'no'}`,
     '',
     '[Pool]',
@@ -1907,6 +2031,8 @@ async function main() {
     '[VOD]',
     `Candidates: ${vodCandidates.length}`,
     `Alive: ${vodAlive.length}`,
+    `Protocol (final): HTTPS ${vodHttps} / HTTP明文 ${vodHttp}`,
+    `HTTPS Upgraded (alive): ${vodUpgraded}`,
     `Dup Marked (not removed): ${vodMarked.dupStats.total} (root=${vodMarked.dupStats.root}, hash=${vodMarked.dupStats.hash}, title=${vodMarked.dupStats.title})`,
     `Fallback Added: ${vodFinal.fallbackAdded}`,
     `Final Selected: ${vodFinal.selected.length} (cap ${CONFIG.maxVod})`,
@@ -1914,6 +2040,8 @@ async function main() {
     '[LIVE]',
     `Candidates: ${liveCandidates.length}`,
     `Alive: ${liveAlive.length}`,
+    `Protocol (final): HTTPS ${liveHttps} / HTTP明文 ${liveHttp}`,
+    `HTTPS Upgraded (alive): ${liveUpgraded}`,
     `Dup Marked: ${liveMarked.dupCount}`,
     `Fallback Added: ${liveFinal.fallbackAdded}`,
     `Final Selected: ${liveFinal.selected.length} (cap ${CONFIG.maxLive})`,
