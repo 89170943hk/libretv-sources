@@ -15,49 +15,54 @@ const DISABLE_DISCOVERY =
   process.env.DISABLE_DISCOVERY === 'true' ||
   process.env.DISABLE_DISCOVERY === '1';
 
-const VOD_PROBE_KEYWORDS = (process.env.VOD_PROBE_KEYWORDS || '电影,电视剧')
+const VOD_PROBE_KEYWORDS = (process.env.VOD_PROBE_KEYWORDS || '电影,电视剧,动漫')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
 
 const CONFIG = {
-  maxVodPrimary: Number(process.env.MAX_VOD_PRIMARY || 8),
-  maxVodBackup: Number(process.env.MAX_VOD_BACKUP || 6),
-  minVodFallback: 5,
+  // LibreTV 单文件上限：点播 100，直播 50
+  // 不再主动砍成主8备6，可用源尽量全保留，按评分排序
+  maxVod: Number(process.env.MAX_VOD || 100),
+  maxLive: Number(process.env.MAX_LIVE || 50),
 
-  maxLive: Number(process.env.MAX_LIVE || 24),
-  minLiveFallback: 6,
+  // 极端情况才用历史源保底，避免空列表
+  minVodFallback: 3,
+  minLiveFallback: 2,
 
   concurrencyUpstream: 6,
   concurrencyVod: 10,
   concurrencyLive: 8,
 
   timeoutUpstreamMs: 10000,
-  timeoutVodMs: 5500,
+  timeoutVodMs: 6000,
   timeoutLiveMs: 8000,
 
   maxJsonBytes: 4 * 1024 * 1024,
-  maxVodProbeBytes: 220 * 1024,
+  maxVodProbeBytes: 512 * 1024,
   maxLiveBytes: 180 * 1024,
 
-  maxVodCandidates: 180,
-  maxLiveCandidates: 180,
-
+  maxVodCandidates: 220,
+  maxLiveCandidates: 220,
   maxMultiRepoFetch: 8,
 
+  // 重复标记（不删除）
   titleSampleLimit: 20,
   titleSimilarityThreshold: 0.82,
   minTitlesForSimilarity: 5,
+  dupPenalty: 25,
+  listOnlyPenalty: 18,
 
-  maxConfigUpstreamsPerRun: 26,
+  // pool / discovery limits
+  maxConfigUpstreamsPerRun: 28,
   maxNewDiscoveredPerRun: 6,
   maxProbationPerRun: 4,
-  maxPoolEntries: 140,
+  maxPoolEntries: 160,
   maxSearchCalls: GITHUB_TOKEN ? 3 : 1,
   maxContentsCalls: GITHUB_TOKEN ? 8 : 2,
   maxSearchResultsPerQuery: 6,
-  maxFailBeforeDisable: 4,
-  maxZeroContributionBeforeDisable: 4,
+  maxFailBeforeDisable: 6,
+  maxZeroContributionBeforeDisable: 5,
 
   skipProbe: process.env.SKIP_PROBE === 'true' || process.env.SKIP_PROBE === '1',
 };
@@ -106,16 +111,15 @@ const DEFAULT_UPSTREAMS = {
 };
 
 const ORIGIN_WEIGHT = {
-  manual: 45,
-  seed: 32,
-  libretv: 30,
-  tvbox: 20,
-  history: 15,
-  direct: 12,
-  discovered: 18,
+  manual: 20,
+  seed: 15,
+  libretv: 12,
+  tvbox: 10,
+  direct: 8,
+  discovered: 8,
+  history: 5,
 };
 
-const ADULT_RE = /\b(18\+|adult|porn)\b|成人|色情|福利|里番|禁播|伦理|午夜/i;
 const CMS_URL_RE = /provide\/vod|apijson\.php|\/api\.php\//i;
 
 const apiStats = {
@@ -171,8 +175,19 @@ function normalizeVodRoot(rawUrl) {
   }
 }
 
+function stripDisplayPrefix(name) {
+  let n = String(name || '');
+  const re = /^\[[^\]]*(?:分|ms|台|主|备|重复|保底|仅目录|HLS|4K|蓝光|超清|HD|SD)[^\]]*\]\s*/i;
+  let guard = 0;
+  while (re.test(n) && guard < 5) {
+    n = n.replace(re, '');
+    guard++;
+  }
+  return n;
+}
+
 function cleanName(name, fallbackUrl) {
-  let n = String(name || '')
+  let n = stripDisplayPrefix(name)
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -183,7 +198,22 @@ function cleanName(name, fallbackUrl) {
       n = '未命名源';
     }
   }
-  return n.slice(0, 48);
+  return n.slice(0, 40);
+}
+
+function makeDisplayName(name, meta = {}) {
+  const parts = [];
+  if (meta.score !== undefined) parts.push(`${Math.max(0, Math.round(meta.score))}分`);
+  if (meta.latencyMs !== undefined) parts.push(`${meta.latencyMs}ms`);
+  if (meta.qualityTag) parts.push(meta.qualityTag);
+  if (meta.channels !== undefined) parts.push(`${meta.channels}台`);
+  if (meta.ipv6) parts.push('v6');
+  if (meta.listOnly) parts.push('仅目录');
+  if (meta.dup) parts.push('重复');
+  if (meta.fallback) parts.push('保底');
+
+  const prefix = parts.length ? `[${parts.join('|')}] ` : '';
+  return `${prefix}${cleanName(name, meta.fallbackUrl || '')}`.slice(0, 64);
 }
 
 function tryParseJson(text) {
@@ -321,7 +351,7 @@ function githubHeaders() {
   const h = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'LibreTV-Auto-Sources/3.0',
+    'User-Agent': 'LibreTV-Auto-Sources/3.2',
   };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
@@ -490,7 +520,6 @@ function syncSeedAndManual(poolMap, extra) {
     const obj = typeof item === 'string' ? { name: '', url: item } : item;
     const url = normalizeHttpUrl(obj?.url);
     if (!url) return;
-    if (ADULT_RE.test(String(obj?.name || ''))) return;
     const existed = poolMap.has(url);
     addPoolCandidate(poolMap, {
       url,
@@ -646,8 +675,8 @@ function extractCandidatesFromJson(data) {
   const pushVod = (name, rawUrl, isAdult = false) => {
     const url = normalizeHttpUrl(rawUrl);
     if (!url) return;
-    if (isAdult || ADULT_RE.test(String(name || ''))) return;
-    vod.push({ name: cleanName(name, url), url, isAdult: false });
+    // 不再做敏感词/成人词硬过滤，isAdult 原样透传
+    vod.push({ name: cleanName(name, url), url, isAdult: Boolean(isAdult) });
   };
 
   const pushLive = (name, rawUrl) => {
@@ -676,7 +705,7 @@ function extractCandidatesFromJson(data) {
         const looksLive =
           /\.(m3u8?|txt)(\?|$)/i.test(url) && (item.epg || item.isLive);
         if (looksLive) pushLive(item.name, url);
-        else pushVod(item.name, url, Boolean(item.isAdult));
+        else pushVod(item.name, url, item.isAdult);
       }
     }
 
@@ -704,7 +733,7 @@ function extractCandidatesFromJson(data) {
         const isSpider = /csp_/i.test(url) || /\.jar(\?|$)/i.test(url);
 
         if (isCmsType && !isSpider) {
-          pushVod(item.name, url, Boolean(item.isAdult));
+          pushVod(item.name, url, item.isAdult);
         }
       }
     }
@@ -735,7 +764,7 @@ function extractCandidatesFromJson(data) {
     if (typeof node.api === 'string') {
       const url = normalizeHttpUrl(node.api);
       if (url && CMS_URL_RE.test(url)) {
-        pushVod(node.name, url, Boolean(node.isAdult));
+        pushVod(node.name, url, node.isAdult);
       }
     }
   };
@@ -772,7 +801,6 @@ async function mapPool(items, limit, worker) {
 function addCandidate(map, item, origin, order, originUrl = null) {
   const url = normalizeHttpUrl(item.url);
   if (!url) return false;
-  if (item.isAdult || ADULT_RE.test(String(item.name || ''))) return false;
 
   const name = cleanName(item.name, url);
 
@@ -788,6 +816,7 @@ function addCandidate(map, item, origin, order, originUrl = null) {
     if (existing.name === fallbackHost && name && name !== fallbackHost) {
       existing.name = name;
     }
+    if (item.isAdult) existing.isAdult = true;
     return false;
   }
 
@@ -797,6 +826,7 @@ function addCandidate(map, item, origin, order, originUrl = null) {
     origin,
     originUrl,
     order,
+    isAdult: Boolean(item.isAdult),
   });
   return true;
 }
@@ -814,8 +844,64 @@ function looksLikeChallengeOrHtml(text) {
   return false;
 }
 
-function extractVodFingerprint(json) {
+function extractQualityTag(list) {
+  let c4k = 0;
+  let cBlu = 0;
+  let cFhd = 0;
+  let cHd = 0;
+  let cSd = 0;
+  let cHls = 0;
+  let total = 0;
+
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    total++;
+    const s = [
+      item.vod_play_from,
+      item.vod_remarks,
+      item.vod_name,
+      item.vod_tag,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    if (/4k|uhd|2160/i.test(s)) c4k++;
+    if (/蓝光|bluray|\bbd\b/i.test(s)) cBlu++;
+    if (/超清|1080|fhd/i.test(s)) cFhd++;
+    if (/高清|\bhd\b|720/i.test(s)) cHd++;
+    if (/标清|\bsd\b|480/i.test(s)) cSd++;
+    if (/m3u8|hls/i.test(s)) cHls++;
+  }
+
+  if (total === 0) return { tag: '', score: 0 };
+
+  const ratio = (c) => c / total;
+
+  if (c4k >= 2 || ratio(c4k) >= 0.15) return { tag: '4K', score: 12 };
+  if (cBlu >= 2 || ratio(cBlu) >= 0.15) return { tag: '蓝光', score: 10 };
+  if (cFhd >= 2 || ratio(cFhd) >= 0.2) return { tag: '超清', score: 8 };
+  if (cHd >= 2 || ratio(cHd) >= 0.2) return { tag: 'HD', score: 5 };
+  if (cHls >= 2 || ratio(cHls) >= 0.2) return { tag: 'HLS', score: 4 };
+  if (cSd > 0) return { tag: 'SD', score: 2 };
+
+  return { tag: '', score: 0 };
+}
+
+function extractVodFingerprint(json, mode = 'search') {
   const list = Array.isArray(json?.list) ? json.list : [];
+
+  if (mode === 'list') {
+    return {
+      titles: [],
+      titleSet: new Set(),
+      playFroms: [],
+      picHosts: [],
+      contentHash: '',
+      freshCount: 0,
+      listOnly: true,
+    };
+  }
+
   const titles = [];
   const titleSet = new Set();
   const playFroms = new Set();
@@ -859,14 +945,10 @@ function extractVodFingerprint(json) {
     }
   }
 
-  const sortedTitles = [...titles].sort();
-  const sortedPlay = [...playFroms].sort();
-  const sortedPics = [...picHosts].sort();
-
   const hashInput = JSON.stringify({
-    titles: sortedTitles,
-    playFroms: sortedPlay,
-    picHosts: sortedPics,
+    titles: [...titles].sort(),
+    playFroms: [...playFroms].sort(),
+    picHosts: [...picHosts].sort(),
   });
 
   const contentHash = createHash('sha256')
@@ -877,10 +959,11 @@ function extractVodFingerprint(json) {
   return {
     titles,
     titleSet,
-    playFroms: sortedPlay,
-    picHosts: sortedPics,
+    playFroms: [...playFroms].sort(),
+    picHosts: [...picHosts].sort(),
     contentHash,
     freshCount,
+    listOnly: false,
   };
 }
 
@@ -893,6 +976,9 @@ async function probeVod(cand) {
       items: 1,
       classCount: 0,
       freshCount: 1,
+      qualityTag: '',
+      qualityScore: 0,
+      listOnly: false,
       fingerprint: {
         titles: [],
         titleSet: new Set(),
@@ -900,7 +986,9 @@ async function probeVod(cand) {
         picHosts: [],
         contentHash: `skip-${cand.url}`,
         freshCount: 1,
+        listOnly: false,
       },
+      rootKey: normalizeVodRoot(cand.url),
       score: 10,
       error: null,
       probeKeyword: '',
@@ -909,7 +997,10 @@ async function probeVod(cand) {
 
   let lastError = 'unknown';
   let lastLatency = 0;
+  let lastItems = 0;
+  let lastClass = 0;
 
+  // 1) 关键词搜索探活
   for (const keyword of VOD_PROBE_KEYWORDS) {
     const params = new URLSearchParams({
       ac: 'videolist',
@@ -959,24 +1050,31 @@ async function probeVod(cand) {
       continue;
     }
 
-    const fp = extractVodFingerprint(json);
-    const hasValidTitles = fp.titles.length > 0;
-    const alive = listLen > 0 && hasValidTitles;
+    lastItems = listLen;
+    lastClass = classLen;
 
-    if (!alive) {
-      lastError = listLen === 0 ? 'empty-search-list' : 'no-title';
+    if (listLen === 0) {
+      lastError = 'empty-search-list';
       continue;
     }
 
+    const fp = extractVodFingerprint(json, 'search');
+    if (fp.titles.length === 0) {
+      lastError = 'no-title';
+      continue;
+    }
+
+    const { tag, score: qualityScore } = extractQualityTag(json.list);
+
     const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-    const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutVodMs) * 50;
-    const itemScore = Math.min(20, Math.log10(listLen + classLen + 1) * 10);
+    const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutVodMs) * 40;
+    const itemScore = Math.min(15, Math.log10(listLen + classLen + 1) * 6);
     const freshRatio = listLen > 0 ? fp.freshCount / listLen : 0;
     const freshScore = freshRatio * 8;
-    const titleRichness = Math.min(8, fp.titles.length / 2);
+    const titleRichness = Math.min(5, fp.titles.length / 4);
 
     const score =
-      originWeight + latencyScore + itemScore + freshScore + titleRichness;
+      originWeight + latencyScore + itemScore + qualityScore + freshScore + titleRichness;
 
     return {
       ...cand,
@@ -985,6 +1083,9 @@ async function probeVod(cand) {
       items: listLen,
       classCount: classLen,
       freshCount: fp.freshCount,
+      qualityTag: tag,
+      qualityScore,
+      listOnly: false,
       fingerprint: fp,
       rootKey: normalizeVodRoot(cand.url),
       score,
@@ -993,10 +1094,108 @@ async function probeVod(cand) {
     };
   }
 
+  // 2) 兜底：不带关键词，仅列目录/最新列表
+  const fallbackParams = ['ac=list', 'ac=videolist&pg=1'];
+
+  for (const params of fallbackParams) {
+    const probeUrl = buildProbeUrl(cand.url, params);
+    const res = await fetchLimited(probeUrl, {
+      timeoutMs: CONFIG.timeoutVodMs,
+      maxBytes: CONFIG.maxVodProbeBytes,
+    });
+
+    lastLatency = res.latencyMs;
+
+    if (!res.ok) {
+      lastError = res.error || `HTTP ${res.status}`;
+      continue;
+    }
+
+    const text = (res.text || '').trim();
+    if (looksLikeChallengeOrHtml(text)) {
+      lastError = 'html-or-challenge';
+      continue;
+    }
+    if (!text.startsWith('{') && !text.startsWith('[')) {
+      lastError = 'not-json';
+      continue;
+    }
+
+    const json = tryParseJson(text);
+    if (!json) {
+      lastError = 'invalid-json';
+      continue;
+    }
+
+    const listLen = Array.isArray(json.list) ? json.list.length : 0;
+    const classLen = Array.isArray(json.class) ? json.class.length : 0;
+    const codeOk =
+      json.code === undefined ||
+      Number(json.code) === 1 ||
+      Number(json.code) === 200;
+
+    if (!codeOk) {
+      lastError = `bad-code:${json.code}`;
+      continue;
+    }
+
+    lastItems = listLen;
+    lastClass = classLen;
+
+    if (listLen === 0 && classLen === 0) {
+      lastError = 'empty-list-and-class';
+      continue;
+    }
+
+    const fp = extractVodFingerprint(json, 'list');
+
+    // 从名称里粗略识别画质
+    let tag = '';
+    let qualityScore = 0;
+    if (/4k|uhd/i.test(cand.name)) {
+      tag = '4K';
+      qualityScore = 8;
+    } else if (/蓝光/i.test(cand.name)) {
+      tag = '蓝光';
+      qualityScore = 6;
+    } else if (/超清|1080/i.test(cand.name)) {
+      tag = '超清';
+      qualityScore = 4;
+    }
+
+    const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
+    const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutVodMs) * 30;
+    const itemScore = Math.min(10, Math.log10(listLen + classLen + 1) * 5);
+
+    const score = Math.max(
+      0,
+      originWeight + latencyScore + itemScore + qualityScore - CONFIG.listOnlyPenalty
+    );
+
+    return {
+      ...cand,
+      alive: true,
+      latencyMs: res.latencyMs,
+      items: listLen,
+      classCount: classLen,
+      freshCount: 0,
+      qualityTag: tag,
+      qualityScore,
+      listOnly: true,
+      fingerprint: fp,
+      rootKey: normalizeVodRoot(cand.url),
+      score,
+      error: null,
+      probeKeyword: params,
+    };
+  }
+
   return {
     ...cand,
     alive: false,
     latencyMs: lastLatency,
+    items: lastItems,
+    classCount: lastClass,
     error: lastError,
   };
 }
@@ -1060,8 +1259,8 @@ async function probeLive(cand) {
   const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
   const latencyScore = Math.max(0, 1 - res.latencyMs / CONFIG.timeoutLiveMs) * 40;
   const channelScore = Math.min(30, Math.log10(channels + 1) * 12);
-  const ipv6Penalty = ipv6 ? 25 : 0;
-  const score = originWeight + latencyScore + channelScore - ipv6Penalty;
+  const ipv6Penalty = ipv6 ? 15 : 0;
+  const score = Math.max(0, originWeight + latencyScore + channelScore - ipv6Penalty);
 
   return {
     ...cand,
@@ -1087,174 +1286,126 @@ function jaccardSimilarity(setA, setB) {
   return union === 0 ? 0 : inter / union;
 }
 
-function dedupeVodByFingerprint(aliveList) {
+function markVodDuplicates(aliveList) {
   const sorted = [...aliveList].sort((a, b) => (b.score || 0) - (a.score || 0));
-  const unique = [];
-  const dupStats = {
-    root: 0,
-    hash: 0,
-    title: 0,
-    totalRemoved: 0,
-  };
+  const kept = [];
+  const dupStats = { root: 0, hash: 0, title: 0, total: 0 };
 
   for (const cand of sorted) {
-    if (!cand.alive) continue;
-
+    const reasons = [];
     const rootKey = cand.rootKey || normalizeVodRoot(cand.url);
     const hash = cand.fingerprint?.contentHash || '';
     const titleSet = cand.fingerprint?.titleSet || new Set();
+    const isListOnly = Boolean(cand.listOnly);
 
-    let isDup = false;
-
-    for (const kept of unique) {
-      const keptRoot = kept.rootKey || normalizeVodRoot(kept.url);
-      if (rootKey && keptRoot && rootKey === keptRoot) {
-        dupStats.root++;
-        isDup = true;
-        break;
-      }
-
-      const keptHash = kept.fingerprint?.contentHash || '';
-      if (hash && keptHash && hash === keptHash) {
-        dupStats.hash++;
-        isDup = true;
-        break;
-      }
-
-      const keptSet = kept.fingerprint?.titleSet || new Set();
-      if (
-        titleSet.size >= CONFIG.minTitlesForSimilarity &&
-        keptSet.size >= CONFIG.minTitlesForSimilarity
-      ) {
-        const sim = jaccardSimilarity(titleSet, keptSet);
-        if (sim >= CONFIG.titleSimilarityThreshold) {
-          dupStats.title++;
-          isDup = true;
+    if (rootKey) {
+      for (const k of kept) {
+        const kRoot = k.rootKey || normalizeVodRoot(k.url);
+        if (kRoot && rootKey === kRoot) {
+          reasons.push('root');
           break;
         }
       }
     }
 
-    if (!isDup) {
-      unique.push(cand);
+    if (reasons.length === 0 && hash) {
+      for (const k of kept) {
+        if (k.fingerprint?.contentHash === hash) {
+          reasons.push('hash');
+          break;
+        }
+      }
+    }
+
+    if (
+      reasons.length === 0 &&
+      !isListOnly &&
+      titleSet.size >= CONFIG.minTitlesForSimilarity
+    ) {
+      for (const k of kept) {
+        if (k.listOnly) continue;
+        const kSet = k.fingerprint?.titleSet;
+        if (!kSet || kSet.size < CONFIG.minTitlesForSimilarity) continue;
+        if (jaccardSimilarity(titleSet, kSet) >= CONFIG.titleSimilarityThreshold) {
+          reasons.push('title');
+          break;
+        }
+      }
+    }
+
+    if (reasons.length > 0) {
+      cand.dup = true;
+      cand.dupReasons = reasons;
+      cand.score = Math.max(0, (cand.score || 0) - CONFIG.dupPenalty);
+      dupStats.total++;
+      for (const r of reasons) {
+        if (r === 'root') dupStats.root++;
+        else if (r === 'hash') dupStats.hash++;
+        else if (r === 'title') dupStats.title++;
+      }
     } else {
-      dupStats.totalRemoved++;
+      kept.push(cand);
     }
   }
 
-  return { unique, dupStats };
+  const result = sorted.sort((a, b) => (b.score || 0) - (a.score || 0));
+  return { items: result, dupStats };
 }
 
-function dedupeLive(aliveList, max) {
+function markLiveDuplicates(aliveList) {
   const sorted = [...aliveList].sort((a, b) => (b.score || 0) - (a.score || 0));
-  const seenUrl = new Set();
   const seenRoot = new Set();
-  const out = [];
+  let dupCount = 0;
 
   for (const c of sorted) {
-    if (!c.alive) continue;
-    if (seenUrl.has(c.url)) continue;
-
     let root = c.url;
     try {
       const u = new URL(c.url);
       root = `${u.hostname.toLowerCase()}${u.pathname.toLowerCase()}`;
     } catch {}
 
-    if (seenRoot.has(root)) continue;
-
-    seenUrl.add(c.url);
-    seenRoot.add(root);
-    out.push(c);
-
-    if (out.length >= max) break;
-  }
-
-  return out;
-}
-
-function selectVodFinal({ aliveProbed, oldList }) {
-  const { unique, dupStats } = dedupeVodByFingerprint(aliveProbed);
-
-  const primary = unique.slice(0, CONFIG.maxVodPrimary);
-  const backup = unique.slice(
-    CONFIG.maxVodPrimary,
-    CONFIG.maxVodPrimary + CONFIG.maxVodBackup
-  );
-
-  let fallbackAdded = 0;
-  const usedRoots = new Set(
-    [...primary, ...backup].map((x) => x.rootKey || normalizeVodRoot(x.url))
-  );
-
-  const finalList = [
-    ...primary.map((x) => ({ ...x, tier: 'primary' })),
-    ...backup.map((x) => ({ ...x, tier: 'backup' })),
-  ];
-
-  if (finalList.length < CONFIG.minVodFallback) {
-    for (const item of oldList) {
-      if (finalList.length >= CONFIG.minVodFallback) break;
-      const url = normalizeHttpUrl(item?.url || item?.api);
-      if (!url) continue;
-
-      const root = normalizeVodRoot(url);
-      if (usedRoots.has(root)) continue;
-
-      finalList.push({
-        name: cleanName(item?.name, url),
-        url,
-        origin: 'fallback-history',
-        tier: 'backup',
-        alive: false,
-        score: 0,
-        rootKey: root,
-      });
-      usedRoots.add(root);
-      fallbackAdded++;
+    if (seenRoot.has(root)) {
+      c.dup = true;
+      c.dupReasons = ['root'];
+      c.score = Math.max(0, (c.score || 0) - 10);
+      dupCount++;
+    } else {
+      seenRoot.add(root);
     }
   }
 
   return {
-    selected: finalList,
-    primaryCount: primary.length,
-    backupCount: backup.length,
-    fallbackAdded,
-    strictAliveCount: aliveProbed.filter((x) => x.alive).length,
-    uniqueAliveCount: unique.length,
-    dupStats,
+    items: sorted.sort((a, b) => (b.score || 0) - (a.score || 0)),
+    dupCount,
   };
 }
 
-function selectLiveFinal(aliveProbed, oldList) {
-  const unique = dedupeLive(aliveProbed, CONFIG.maxLive);
-  const finalList = [...unique];
-
+function selectFinal(aliveList, oldList, max, minFallback, type) {
+  const selected = aliveList.slice(0, max);
   let fallbackAdded = 0;
-  if (finalList.length < CONFIG.minLiveFallback) {
-    const used = new Set(finalList.map((x) => x.url));
+
+  if (selected.length < minFallback) {
+    const used = new Set(selected.map((x) => x.url));
     for (const item of oldList) {
-      if (finalList.length >= CONFIG.minLiveFallback) break;
+      if (selected.length >= minFallback) break;
       const url = normalizeHttpUrl(item?.url || item?.api);
       if (!url || used.has(url)) continue;
-      finalList.push({
+      selected.push({
         name: cleanName(item?.name, url),
         url,
         origin: 'fallback-history',
         alive: false,
-        score: 0,
+        fallback: true,
+        score: 1,
+        latencyMs: 0,
+        isAdult: Boolean(item?.isAdult),
       });
       used.add(url);
       fallbackAdded++;
     }
   }
 
-  return {
-    selected: finalList,
-    fallbackAdded,
-    strictAliveCount: aliveProbed.filter((x) => x.alive).length,
-    uniqueAliveCount: unique.length,
-  };
+  return { selected, fallbackAdded };
 }
 
 function selectConfigUpstreamsForRun(poolMap) {
@@ -1451,6 +1602,7 @@ async function main() {
   const liveMap = new Map();
   let order = 0;
 
+  // 1) 直接源（池中未禁用的 vod/live）
   const directCheckedUrls = new Set();
   for (const e of poolMap.values()) {
     if (e.kind !== 'vod' && e.kind !== 'live') continue;
@@ -1460,7 +1612,7 @@ async function main() {
       addCandidate(
         vodMap,
         { name: e.name, url: e.url },
-        e.source === 'manual' ? 'manual' : 'direct',
+        e.source === 'manual' ? 'manual' : e.source === 'seed' ? 'seed' : 'direct',
         order++,
         e.url
       );
@@ -1468,7 +1620,7 @@ async function main() {
       addCandidate(
         liveMap,
         { name: e.name, url: e.url },
-        e.source === 'manual' ? 'manual' : 'direct',
+        e.source === 'manual' ? 'manual' : e.source === 'seed' ? 'seed' : 'direct',
         order++,
         e.url
       );
@@ -1476,6 +1628,7 @@ async function main() {
     directCheckedUrls.add(e.url);
   }
 
+  // 2) 配置型上游
   const fetchResultsByUrl = new Map();
   const upstreamStats = [];
 
@@ -1530,6 +1683,7 @@ async function main() {
     }
   );
 
+  // 3) TVBox 多仓展开一层
   const fetchedUrlSet = new Set(configEntries.map((e) => e.url));
   const multiQueue = [];
 
@@ -1584,15 +1738,22 @@ async function main() {
     });
   }
 
-  for (const item of existing.vod) addCandidate(vodMap, item, 'history', order++);
-  for (const item of existing.live) addCandidate(liveMap, item, 'history', order++);
+  // 4) 历史源也加入候选（重测，活着就保留，死了就淘汰）
+  for (const item of existing.vod) {
+    addCandidate(vodMap, item, 'history', order++);
+  }
+  for (const item of existing.live) {
+    addCandidate(liveMap, item, 'history', order++);
+  }
 
+  // 5) 探活
   const vodCandidates = Array.from(vodMap.values()).slice(0, CONFIG.maxVodCandidates);
   const liveCandidates = Array.from(liveMap.values()).slice(0, CONFIG.maxLiveCandidates);
 
   const vodProbed = await mapPool(vodCandidates, CONFIG.concurrencyVod, probeVod);
   const liveProbed = await mapPool(liveCandidates, CONFIG.concurrencyLive, probeLive);
 
+  // 6) 更新池
   updatePoolAfterRun(poolMap, {
     fetchedEntries: configEntries,
     fetchResultsByUrl,
@@ -1601,29 +1762,63 @@ async function main() {
     directCheckedUrls,
   });
 
-  const vodResult = selectVodFinal({
-    aliveProbed: vodProbed,
-    oldList: existing.vod,
-  });
+  // 7) 仅对存活源标记重复（不删除，只扣分）
+  const vodAlive = vodProbed.filter((x) => x.alive);
+  const liveAlive = liveProbed.filter((x) => x.alive);
 
-  const liveResult = selectLiveFinal(liveProbed, existing.live);
+  const vodMarked = markVodDuplicates(vodAlive);
+  const liveMarked = markLiveDuplicates(liveAlive);
 
+  // 8) 截断到 LibreTV 上限 + 极端保底
+  const vodFinal = selectFinal(
+    vodMarked.items,
+    existing.vod,
+    CONFIG.maxVod,
+    CONFIG.minVodFallback,
+    'vod'
+  );
+  const liveFinal = selectFinal(
+    liveMarked.items,
+    existing.live,
+    CONFIG.maxLive,
+    CONFIG.minLiveFallback,
+    'live'
+  );
+
+  // 9) 输出 sources.json
   const output = {
     name: 'LibreTV Auto Sources',
     version: 2,
-    sources: vodResult.selected.map((x) => ({
-      name: `${x.tier === 'primary' ? '[主]' : '[备]'} ${x.name}`.slice(0, 50),
+    sources: vodFinal.selected.map((x) => ({
+      name: makeDisplayName(x.name, {
+        score: x.score,
+        latencyMs: x.latencyMs,
+        qualityTag: x.qualityTag,
+        listOnly: x.listOnly,
+        dup: x.dup,
+        fallback: x.fallback,
+        fallbackUrl: x.url,
+      }),
       url: x.url,
-      isAdult: false,
+      isAdult: Boolean(x.isAdult),
     })),
-    liveSources: liveResult.selected.map((x) => ({
-      name: x.name,
+    liveSources: liveFinal.selected.map((x) => ({
+      name: makeDisplayName(x.name, {
+        score: x.score,
+        latencyMs: x.latencyMs,
+        channels: x.channels,
+        ipv6: x.ipv6,
+        dup: x.dup,
+        fallback: x.fallback,
+        fallbackUrl: x.url,
+      }),
       url: x.url,
     })),
   };
 
   await fs.writeFile(OUTPUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
+  // 10) 输出池
   const poolOut = {
     version: 1,
     updatedAt: nowIso(),
@@ -1637,6 +1832,7 @@ async function main() {
   };
   await fs.writeFile(POOL_FILE, JSON.stringify(poolOut, null, 2) + '\n', 'utf8');
 
+  // 11) 报告
   const poolEntries = Array.from(poolMap.values());
   const poolActive = poolEntries.filter((e) => e.status === 'active').length;
   const poolProbation = poolEntries.filter((e) => e.status === 'probation').length;
@@ -1645,20 +1841,33 @@ async function main() {
   const upstreamOk = upstreamStats.filter((s) => s.ok).length;
   const upstreamFail = upstreamStats.length - upstreamOk;
 
-  const topVod = vodResult.selected
-    .filter((x) => x.alive)
-    .slice(0, 12)
+  const topVod = vodFinal.selected
+    .slice(0, 20)
     .map(
       (x, i) =>
-        `${i + 1}. [${x.tier}] ${x.name} | ${x.latencyMs}ms | items=${x.items ?? 0} | kw=${x.probeKeyword || '-'} | fp=${x.fingerprint?.contentHash || '-'} | origin=${x.origin}`
+        `${i + 1}. ${makeDisplayName(x.name, {
+          score: x.score,
+          latencyMs: x.latencyMs,
+          qualityTag: x.qualityTag,
+          listOnly: x.listOnly,
+          dup: x.dup,
+          fallback: x.fallback,
+        })} | ${x.url} | origin=${x.origin} | kw=${x.probeKeyword || '-'}`
     )
     .join('\n');
 
-  const topLive = liveResult.selected
-    .slice(0, 10)
+  const topLive = liveFinal.selected
+    .slice(0, 20)
     .map(
       (x, i) =>
-        `${i + 1}. ${x.name} | ${x.latencyMs}ms | channels=${x.channels ?? 0} | ipv6=${Boolean(x.ipv6)} | origin=${x.origin}`
+        `${i + 1}. ${makeDisplayName(x.name, {
+          score: x.score,
+          latencyMs: x.latencyMs,
+          channels: x.channels,
+          ipv6: x.ipv6,
+          dup: x.dup,
+          fallback: x.fallback,
+        })} | ${x.url}`
     )
     .join('\n');
 
@@ -1677,7 +1886,7 @@ async function main() {
   const report = [
     'LibreTV Sources Update Report',
     `Generated At: ${startedAt.toISOString()}`,
-    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (true-search)`,
+    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (score-sort, no hard filter)`,
     `VOD Keywords: ${VOD_PROBE_KEYWORDS.join(', ')}`,
     `GitHub Token: ${GITHUB_TOKEN ? 'yes' : 'no'}`,
     '',
@@ -1697,23 +1906,22 @@ async function main() {
     '',
     '[VOD]',
     `Candidates: ${vodCandidates.length}`,
-    `Probe Alive: ${vodResult.strictAliveCount}`,
-    `Unique Alive After Fingerprint: ${vodResult.uniqueAliveCount}`,
-    `Fingerprint Dup Removed: ${vodResult.dupStats.totalRemoved} (root=${vodResult.dupStats.root}, hash=${vodResult.dupStats.hash}, title=${vodResult.dupStats.title})`,
-    `Primary: ${vodResult.primaryCount} | Backup: ${vodResult.backupCount} | Fallback Added: ${vodResult.fallbackAdded}`,
-    `Final Selected: ${vodResult.selected.length}`,
+    `Alive: ${vodAlive.length}`,
+    `Dup Marked (not removed): ${vodMarked.dupStats.total} (root=${vodMarked.dupStats.root}, hash=${vodMarked.dupStats.hash}, title=${vodMarked.dupStats.title})`,
+    `Fallback Added: ${vodFinal.fallbackAdded}`,
+    `Final Selected: ${vodFinal.selected.length} (cap ${CONFIG.maxVod})`,
     '',
     '[LIVE]',
     `Candidates: ${liveCandidates.length}`,
-    `Probe Alive: ${liveResult.strictAliveCount}`,
-    `Unique Alive: ${liveResult.uniqueAliveCount}`,
-    `Fallback Added: ${liveResult.fallbackAdded}`,
-    `Final Selected: ${liveResult.selected.length}`,
+    `Alive: ${liveAlive.length}`,
+    `Dup Marked: ${liveMarked.dupCount}`,
+    `Fallback Added: ${liveFinal.fallbackAdded}`,
+    `Final Selected: ${liveFinal.selected.length} (cap ${CONFIG.maxLive})`,
     '',
-    '[Top VOD (Primary / Backup)]',
+    '[Top VOD (score sorted)]',
     topVod || '(none)',
     '',
-    '[Top LIVE]',
+    '[Top LIVE (score sorted)]',
     topLive || '(none)',
     '',
     '[Failed VOD Samples]',
