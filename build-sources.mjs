@@ -35,7 +35,6 @@ const CONFIG = {
   timeoutVodMs: 6000,
   timeoutLiveMs: 8000,
 
-  // 尝试 HTTP -> HTTPS 时的短超时
   httpsProbeTimeoutMs: Number(process.env.HTTPS_PROBE_TIMEOUT_MS || 3500),
   upgradeHttpToHttps: process.env.NO_HTTPS_UPGRADE !== '1',
 
@@ -52,6 +51,15 @@ const CONFIG = {
   minTitlesForSimilarity: 5,
   dupPenalty: 25,
   listOnlyPenalty: 18,
+
+  // quality probe
+  qualityProbe: process.env.QUALITY_PROBE !== '0',
+  qualityMaxProbes: Number(process.env.QUALITY_MAX_PROBES || 40),
+  qualityConcurrency: Number(process.env.QUALITY_CONCURRENCY || 4),
+  qualityBudgetMs: Number(process.env.QUALITY_BUDGET_MS || 45000),
+  qualityCacheTtlH: Number(process.env.QUALITY_CACHE_TTL_H || 24),
+  qualityProbeTimeoutMs: Number(process.env.QUALITY_PROBE_TIMEOUT_MS || 3000),
+  qualitySegBytes: Number(process.env.QUALITY_SEG_BYTES || 262144),
 
   maxConfigUpstreamsPerRun: 28,
   maxNewDiscoveredPerRun: 6,
@@ -189,9 +197,9 @@ function normalizeVodRoot(rawUrl) {
 function stripDisplayPrefix(name) {
   let n = String(name || '');
   const re =
-    /^\[[^\]]*(?:分|ms|台|主|备|重复|保底|仅目录|HLS|4K|蓝光|超清|HD|SD|HTTPS|HTTP明文|HTTP|流明文)[^\]]*\]\s*/i;
+    /^\[[^\]]*(?:分|ms|台|主|备|重复|保底|仅目录|HLS|4K|蓝光|超清|HD|SD|HTTPS|HTTP明文|HTTP|流明文|真4K|真1080p|实测720p|实测480p|画质未知|虚标)[^\]]*\]\s*/i;
   let guard = 0;
-  while (re.test(n) && guard < 6) {
+  while (re.test(n) && guard < 8) {
     n = n.replace(re, '');
     guard++;
   }
@@ -219,6 +227,7 @@ function makeDisplayName(name, meta = {}) {
   if (meta.latencyMs !== undefined) parts.push(`${meta.latencyMs}ms`);
   if (meta.protocolTag) parts.push(meta.protocolTag);
   if (meta.qualityTag) parts.push(meta.qualityTag);
+  if (meta.suspect) parts.push('虚标');
   if (meta.channels !== undefined) parts.push(`${meta.channels}台`);
   if (meta.ipv6) parts.push('v6');
   if (meta.listOnly) parts.push('仅目录');
@@ -226,7 +235,7 @@ function makeDisplayName(name, meta = {}) {
   if (meta.fallback) parts.push('保底');
 
   const prefix = parts.length ? `[${parts.join('|')}] ` : '';
-  return `${prefix}${cleanName(name, meta.fallbackUrl || '')}`.slice(0, 72);
+  return `${prefix}${cleanName(name, meta.fallbackUrl || '')}`.slice(0, 80);
 }
 
 function tryParseJson(text) {
@@ -364,7 +373,7 @@ function githubHeaders() {
   const h = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'LibreTV-Auto-Sources/3.3',
+    'User-Agent': 'LibreTV-Auto-Sources/3.4',
   };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
@@ -444,9 +453,16 @@ async function loadPoolFile() {
   try {
     const raw = await fs.readFile(POOL_FILE, 'utf8');
     const data = JSON.parse(raw);
-    if (data && Array.isArray(data.entries)) return data;
+    if (data && Array.isArray(data.entries)) {
+      return {
+        version: data.version || 1,
+        updatedAt: data.updatedAt || nowIso(),
+        entries: data.entries,
+        quality: data.quality && typeof data.quality === 'object' ? data.quality : {},
+      };
+    }
   } catch {}
-  return { version: 1, updatedAt: nowIso(), entries: [] };
+  return { version: 1, updatedAt: nowIso(), entries: [], quality: {} };
 }
 
 function createPoolEntry({ url, kind, name, source, status = 'active', priority = 0 }) {
@@ -979,10 +995,405 @@ function extractVodFingerprint(json, mode = 'search') {
   };
 }
 
+function pickSampleM3u8(json) {
+  const list = Array.isArray(json?.list) ? json.list : [];
+  if (!list.length) return null;
+
+  let best = null;
+  let bestScore = -1;
+
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const title = String(item.vod_name || '');
+    const remarks = String(item.vod_remarks || '');
+    const playUrl = String(item.vod_play_url || '');
+    if (!/\.m3u8/i.test(playUrl)) continue;
+
+    let s = 0;
+    const text = `${title} ${remarks}`;
+    if (/4k|2160|uhd/i.test(text)) s += 30;
+    if (/1080|超清|蓝光|fhd/i.test(text)) s += 20;
+    if (/720|高清|\bhd\b/i.test(text)) s += 10;
+    const timeStr = String(item.vod_time || '');
+    if (/202[3-9]/.test(timeStr)) s += 5;
+    s += Math.min(5, playUrl.length / 200);
+
+    if (s > bestScore) {
+      bestScore = s;
+      best = item;
+    }
+  }
+
+  if (!best) return null;
+
+  const urls = [];
+  const lines = String(best.vod_play_url || '').split('$$$');
+  for (const line of lines) {
+    const eps = line.split('#');
+    for (const ep of eps) {
+      const parts = ep.split('$');
+      const u = parts[parts.length - 1]?.trim();
+      if (u && /^https?:\/\//i.test(u) && /\.m3u8/i.test(u)) urls.push(u);
+    }
+  }
+
+  return urls[0] || null;
+}
+
+function parseResolution(res) {
+  const m = /^(\d+)x(\d+)$/i.exec(String(res || '').trim());
+  if (!m) return null;
+  return { width: Number(m[1]), height: Number(m[2]) };
+}
+
+async function measureSegmentSpeed(segUrl, timeoutMs, maxBytes) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const started = Date.now();
+
+  try {
+    const res = await fetch(segUrl, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        ...DEFAULT_HEADERS,
+        Range: `bytes=0-${maxBytes - 1}`,
+      },
+    });
+
+    if (!res.ok) {
+      try {
+        await res.body?.cancel();
+      } catch {}
+      return { ok: false, status: res.status, ms: Date.now() - started };
+    }
+
+    let total = 0;
+    if (res.body) {
+      const reader = res.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total >= maxBytes) {
+          try {
+            await reader.cancel();
+          } catch {}
+          break;
+        }
+      }
+    } else {
+      const buf = await res.arrayBuffer();
+      total = buf.byteLength;
+    }
+
+    const ms = Math.max(1, Date.now() - started);
+    return {
+      ok: true,
+      bytes: total,
+      ms,
+      speedKBps: total / 1024 / (ms / 1000),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err?.name === 'AbortError' ? 'timeout' : String(err?.message || err),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function probeStreamQuality(m3u8Url) {
+  const timeoutMs = CONFIG.qualityProbeTimeoutMs;
+  const res = await fetchLimited(m3u8Url, {
+    timeoutMs,
+    maxBytes: 128 * 1024,
+  });
+
+  if (!res.ok) {
+    return { status: 'failed', reason: res.error || `HTTP ${res.status}` };
+  }
+
+  const text = (res.text || '').trim();
+  if (!text.startsWith('#EXTM3U')) {
+    return { status: 'failed', reason: 'not-m3u8' };
+  }
+
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const variants = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.startsWith('#EXT-X-STREAM-INF:')) continue;
+    const attrs = line.slice('#EXT-X-STREAM-INF:'.length);
+    const resMatch = /RESOLUTION=([^,]+)/i.exec(attrs);
+    const bwMatch = /BANDWIDTH=(\d+)/i.exec(attrs);
+    let uri = null;
+    for (let j = i + 1; j < lines.length; j++) {
+      if (!lines[j].startsWith('#')) {
+        uri = lines[j];
+        break;
+      }
+    }
+    if (!uri) continue;
+    const resObj = parseResolution(resMatch?.[1]);
+    variants.push({
+      uri,
+      width: resObj?.width || 0,
+      height: resObj?.height || 0,
+      bandwidth: bwMatch ? Number(bwMatch[1]) : 0,
+    });
+  }
+
+  let chosen = null;
+  if (variants.length) {
+    variants.sort((a, b) => b.height - a.height || b.bandwidth - a.bandwidth);
+    chosen = variants[0];
+    try {
+      chosen.url = new URL(chosen.uri, m3u8Url).toString();
+    } catch {
+      chosen.url = chosen.uri;
+    }
+  }
+
+  let finalWidth = chosen?.width || 0;
+  let finalHeight = chosen?.height || 0;
+  let finalBandwidth = chosen?.bandwidth || 0;
+
+  let mediaUrl = m3u8Url;
+  if (chosen) {
+    const vres = await fetchLimited(chosen.url, {
+      timeoutMs,
+      maxBytes: 128 * 1024,
+    });
+    if (vres.ok && (vres.text || '').trim().startsWith('#EXTM3U')) {
+      mediaUrl = chosen.url;
+    }
+  }
+
+  const mediaRes =
+    mediaUrl === m3u8Url
+      ? res
+      : await fetchLimited(mediaUrl, { timeoutMs, maxBytes: 128 * 1024 });
+
+  if (!mediaRes.ok) {
+    return { status: 'failed', reason: 'media-fetch-failed' };
+  }
+
+  const mtext = (mediaRes.text || '').trim();
+  if (!mtext.startsWith('#EXTM3U')) {
+    return { status: 'failed', reason: 'not-media-m3u8' };
+  }
+
+  const segLines = mtext
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let segUri = null;
+  for (const l of segLines) {
+    if (l.startsWith('#')) continue;
+    segUri = l;
+    break;
+  }
+
+  let speedKBps = 0;
+  let segOk = false;
+
+  if (segUri) {
+    let segUrl;
+    try {
+      segUrl = new URL(segUri, mediaUrl).toString();
+    } catch {
+      segUrl = segUri;
+    }
+    const speed = await measureSegmentSpeed(
+      segUrl,
+      timeoutMs,
+      CONFIG.qualitySegBytes
+    );
+    if (speed.ok) {
+      segOk = true;
+      speedKBps = speed.speedKBps || 0;
+    }
+  }
+
+  let resolution = '';
+  if (finalHeight > 0) {
+    if (finalHeight >= 2160) resolution = '4K';
+    else if (finalHeight >= 1080) resolution = '1080p';
+    else if (finalHeight >= 720) resolution = '720p';
+    else if (finalHeight >= 480) resolution = '480p';
+    else resolution = `${finalHeight}p`;
+  }
+
+  return {
+    status: 'ok',
+    width: finalWidth,
+    height: finalHeight,
+    bandwidth: finalBandwidth,
+    speedKBps,
+    segOk,
+    resolution,
+  };
+}
+
+function applyQualityUnknown(cand) {
+  cand.qualityTag = '画质未知';
+  cand.suspect = false;
+  cand.qualityProbe = cand.qualityProbe || { status: 'unknown' };
+}
+
+function applyQualityResult(cand, q) {
+  cand.qualityProbe = q;
+
+  const originalTag = cand.qualityTag || '';
+  const claimedText = `${cand.name} ${originalTag}`;
+  const claimed4k = /4k|2160|uhd/i.test(claimedText);
+  const claimed1080 = /1080|超清|蓝光|fhd/i.test(claimedText);
+
+  let tag = '画质未知';
+  if (q.height >= 2160) tag = '真4K';
+  else if (q.height >= 1080) tag = '真1080p';
+  else if (q.height >= 720) tag = '实测720p';
+  else if (q.height >= 480) tag = '实测480p';
+  else if (q.height > 0) tag = `实测${q.height}p`;
+
+  cand.qualityTag = tag;
+
+  const suspect =
+    (claimed4k || claimed1080) && q.height > 0 && q.height <= 720;
+  cand.suspect = suspect;
+
+  let delta = 0;
+  if (q.height >= 2160) delta += 20;
+  else if (q.height >= 1080) delta += 14;
+  else if (q.height >= 720) delta += 6;
+  else if (q.height >= 480) delta += 2;
+
+  let extra = 0;
+  if (q.bandwidth) extra += Math.min(6, Math.log10(q.bandwidth + 1) * 1.2);
+  if (q.speedKBps) extra += Math.min(4, q.speedKBps / 500);
+  delta += Math.min(10, extra);
+
+  if (suspect) delta -= 10;
+
+  cand.score = Math.max(0, (cand.score || 0) + delta);
+}
+
+async function applyQualityProbes(vodProbed, qualityCache) {
+  const stats = {
+    sampled: 0,
+    ok: 0,
+    failed: 0,
+    deferred: 0,
+    avgProbeMs: 0,
+    budgetUsedMs: 0,
+  };
+
+  if (!CONFIG.qualityProbe) return stats;
+
+  const ttlMs = CONFIG.qualityCacheTtlH * 3600000;
+  const now = Date.now();
+  const alive = vodProbed.filter((x) => x.alive);
+
+  const need = [];
+
+  for (const c of alive) {
+    const key = createHash('sha256').update(c.url).digest('hex').slice(0, 16);
+    const cached = qualityCache[key];
+
+    if (
+      cached &&
+      cached.checkedAt &&
+      now - Date.parse(cached.checkedAt) < ttlMs
+    ) {
+      if (cached.status === 'ok') applyQualityResult(c, cached);
+      else applyQualityUnknown(c);
+    } else if (c.sampleM3u8) {
+      need.push({ c, key });
+    } else {
+      applyQualityUnknown(c);
+    }
+  }
+
+  need.sort((a, b) => (b.c.score || 0) - (a.c.score || 0));
+
+  const limit = need.slice(0, CONFIG.qualityMaxProbes);
+  for (const item of need.slice(limit.length)) {
+    stats.deferred++;
+    applyQualityUnknown(item.c);
+  }
+
+  const start = Date.now();
+  let idx = 0;
+  let totalMs = 0;
+
+  async function worker() {
+    while (true) {
+      const i = idx++;
+      if (i >= limit.length) break;
+
+      if (Date.now() - start > CONFIG.qualityBudgetMs) {
+        stats.deferred++;
+        applyQualityUnknown(limit[i].c);
+        continue;
+      }
+
+      const { c, key } = limit[i];
+      const t0 = Date.now();
+      let q;
+      try {
+        q = await probeStreamQuality(c.sampleM3u8);
+      } catch (err) {
+        q = { status: 'failed', reason: String(err?.message || err) };
+      }
+
+      const ms = Date.now() - t0;
+      totalMs += ms;
+      stats.sampled++;
+
+      q.checkedAt = nowIso();
+
+      if (q.status === 'ok') {
+        stats.ok++;
+        qualityCache[key] = q;
+        applyQualityResult(c, q);
+      } else {
+        stats.failed++;
+        qualityCache[key] = q;
+        applyQualityUnknown(c);
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from(
+      { length: Math.min(CONFIG.qualityConcurrency, limit.length || 1) },
+      worker
+    )
+  );
+
+  stats.budgetUsedMs = Date.now() - start;
+  if (stats.sampled > 0) {
+    stats.avgProbeMs = Math.round(totalMs / stats.sampled);
+  }
+
+  return stats;
+}
+
 async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
   const protocolScore = protocolTag === 'HTTPS' ? 8 : -8;
   const httpsUpgraded =
-    baseUrl !== cand.url && baseUrl.startsWith('https://') && cand.url.startsWith('http://');
+    baseUrl !== cand.url &&
+    baseUrl.startsWith('https://') &&
+    cand.url.startsWith('http://');
 
   let lastError = 'unknown';
   let lastLatency = 0;
@@ -1053,9 +1464,13 @@ async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
     }
 
     const { tag, score: qualityScore } = extractQualityTag(json.list);
+    const sampleM3u8 = pickSampleM3u8(json);
 
     const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-    const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 40;
+    const latencyScore = Math.max(
+      0,
+      1 - res.latencyMs / timeoutMs
+    ) * 40;
     const itemScore = Math.min(15, Math.log10(listLen + classLen + 1) * 6);
     const freshRatio = listLen > 0 ? fp.freshCount / listLen : 0;
     const freshScore = freshRatio * 8;
@@ -1085,6 +1500,7 @@ async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
       qualityScore,
       listOnly: false,
       fingerprint: fp,
+      sampleM3u8,
       rootKey: normalizeVodRoot(baseUrl),
       score: Math.max(0, score),
       error: null,
@@ -1160,7 +1576,10 @@ async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
     }
 
     const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-    const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 30;
+    const latencyScore = Math.max(
+      0,
+      1 - res.latencyMs / timeoutMs
+    ) * 30;
     const itemScore = Math.min(10, Math.log10(listLen + classLen + 1) * 5);
 
     const score = Math.max(
@@ -1188,6 +1607,7 @@ async function probeVodAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
       qualityScore,
       listOnly: true,
       fingerprint: fp,
+      sampleM3u8: null,
       rootKey: normalizeVodRoot(baseUrl),
       score,
       error: null,
@@ -1235,6 +1655,7 @@ async function probeVod(cand) {
         freshCount: 1,
         listOnly: false,
       },
+      sampleM3u8: null,
       rootKey: normalizeVodRoot(cand.url),
       score: 10,
       error: null,
@@ -1264,7 +1685,9 @@ async function probeVod(cand) {
 async function probeLiveAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
   const protocolScore = protocolTag === 'HTTPS' ? 8 : -8;
   const httpsUpgraded =
-    baseUrl !== cand.url && baseUrl.startsWith('https://') && cand.url.startsWith('http://');
+    baseUrl !== cand.url &&
+    baseUrl.startsWith('https://') &&
+    cand.url.startsWith('http://');
 
   const res = await fetchLimited(baseUrl, {
     timeoutMs,
@@ -1327,7 +1750,10 @@ async function probeLiveAtUrl(cand, baseUrl, protocolTag, timeoutMs) {
     /\[[0-9a-f]{1,4}:/i.test(text);
 
   const originWeight = ORIGIN_WEIGHT[cand.origin] ?? 10;
-  const latencyScore = Math.max(0, 1 - res.latencyMs / timeoutMs) * 40;
+  const latencyScore = Math.max(
+    0,
+    1 - res.latencyMs / timeoutMs
+  ) * 40;
   const channelScore = Math.min(30, Math.log10(channels + 1) * 12);
   const ipv6Penalty = ipv6 ? 15 : 0;
   const score = Math.max(
@@ -1514,6 +1940,8 @@ function selectFinal(aliveList, oldList, max, minFallback, type) {
         alive: false,
         fallback: true,
         protocolTag,
+        qualityTag: '画质未知',
+        suspect: false,
         score: 1,
         latencyMs: 0,
         isAdult: Boolean(item?.isAdult),
@@ -1715,6 +2143,7 @@ async function main() {
 
   const poolData = await loadPoolFile();
   const poolMap = normalizePool(poolData);
+  const qualityCache = poolData.quality || {};
   const seedsAdded = syncSeedAndManual(poolMap, extraUpstreams);
 
   const discovery = await discoverUpstreams(poolMap);
@@ -1870,6 +2299,8 @@ async function main() {
   const vodProbed = await mapPool(vodCandidates, CONFIG.concurrencyVod, probeVod);
   const liveProbed = await mapPool(liveCandidates, CONFIG.concurrencyLive, probeLive);
 
+  const qualityStats = await applyQualityProbes(vodProbed, qualityCache);
+
   updatePoolAfterRun(poolMap, {
     fetchedEntries: configEntries,
     fetchResultsByUrl,
@@ -1908,6 +2339,7 @@ async function main() {
         latencyMs: x.latencyMs,
         protocolTag: x.protocolTag,
         qualityTag: x.qualityTag,
+        suspect: x.suspect,
         listOnly: x.listOnly,
         dup: x.dup,
         fallback: x.fallback,
@@ -1933,9 +2365,23 @@ async function main() {
 
   await fs.writeFile(OUTPUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
+  // prune quality cache to avoid unbounded growth
+  const qkeys = Object.keys(qualityCache);
+  if (qkeys.length > 1000) {
+    const sortedQ = qkeys
+      .map((k) => ({ k, t: Date.parse(qualityCache[k]?.checkedAt || 0) || 0 }))
+      .sort((a, b) => b.t - a.t)
+      .slice(0, 1000);
+    const keepQ = new Set(sortedQ.map((x) => x.k));
+    for (const k of qkeys) {
+      if (!keepQ.has(k)) delete qualityCache[k];
+    }
+  }
+
   const poolOut = {
     version: 1,
     updatedAt: nowIso(),
+    quality: qualityCache,
     entries: Array.from(poolMap.values()).sort((a, b) => {
       const rank = (e) =>
         (e.source === 'manual' ? 4 : 0) +
@@ -1959,8 +2405,14 @@ async function main() {
   const liveHttps = liveFinal.selected.filter((x) => x.protocolTag === 'HTTPS').length;
   const liveHttp = liveFinal.selected.filter((x) => x.protocolTag === 'HTTP明文').length;
 
-  const vodUpgraded = vodProbed.filter((x) => x.alive && x.httpsUpgraded).length;
-  const liveUpgraded = liveProbed.filter((x) => x.alive && x.httpsUpgraded).length;
+  const finalQuality = {
+    true4k: vodFinal.selected.filter((x) => x.qualityTag === '真4K').length,
+    true1080: vodFinal.selected.filter((x) => x.qualityTag === '真1080p').length,
+    real720: vodFinal.selected.filter((x) => x.qualityTag === '实测720p').length,
+    real480: vodFinal.selected.filter((x) => x.qualityTag === '实测480p').length,
+    unknown: vodFinal.selected.filter((x) => x.qualityTag === '画质未知').length,
+    suspect: vodFinal.selected.filter((x) => x.suspect).length,
+  };
 
   const topVod = vodFinal.selected
     .slice(0, 20)
@@ -1971,6 +2423,7 @@ async function main() {
           latencyMs: x.latencyMs,
           protocolTag: x.protocolTag,
           qualityTag: x.qualityTag,
+          suspect: x.suspect,
           listOnly: x.listOnly,
           dup: x.dup,
           fallback: x.fallback,
@@ -2009,7 +2462,7 @@ async function main() {
   const report = [
     'LibreTV Sources Update Report',
     `Generated At: ${startedAt.toISOString()}`,
-    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (score-sort, no hard filter, https-first)`,
+    `Mode: ${CONFIG.skipProbe ? 'skip-probe' : 'strict-probe'} (score-sort, https-first, quality-probe)`,
     `VOD Keywords: ${VOD_PROBE_KEYWORDS.join(', ')}`,
     `HTTPS Upgrade: ${CONFIG.upgradeHttpToHttps ? 'enabled' : 'disabled'}`,
     `GitHub Token: ${GITHUB_TOKEN ? 'yes' : 'no'}`,
@@ -2017,6 +2470,7 @@ async function main() {
     '[Pool]',
     `Total: ${poolEntries.length} | Active: ${poolActive} | Probation: ${poolProbation} | Disabled: ${poolDisabled}`,
     `Seeds/Manual Added To Pool: ${seedsAdded}`,
+    `Quality Cache Entries: ${Object.keys(qualityCache).length}`,
     '',
     '[Discovery]',
     `Enabled: ${DISABLE_DISCOVERY ? 'no' : 'yes'}`,
@@ -2032,16 +2486,19 @@ async function main() {
     `Candidates: ${vodCandidates.length}`,
     `Alive: ${vodAlive.length}`,
     `Protocol (final): HTTPS ${vodHttps} / HTTP明文 ${vodHttp}`,
-    `HTTPS Upgraded (alive): ${vodUpgraded}`,
     `Dup Marked (not removed): ${vodMarked.dupStats.total} (root=${vodMarked.dupStats.root}, hash=${vodMarked.dupStats.hash}, title=${vodMarked.dupStats.title})`,
     `Fallback Added: ${vodFinal.fallbackAdded}`,
     `Final Selected: ${vodFinal.selected.length} (cap ${CONFIG.maxVod})`,
+    '',
+    '[Quality Probe]',
+    `Sampled: ${qualityStats.sampled} | OK: ${qualityStats.ok} | Failed: ${qualityStats.failed} | Deferred: ${qualityStats.deferred}`,
+    `AvgProbeMs: ${qualityStats.avgProbeMs} | BudgetUsedMs: ${qualityStats.budgetUsedMs} / ${CONFIG.qualityBudgetMs}`,
+    `Final VOD Quality Tags: 真4K ${finalQuality.true4k} | 真1080p ${finalQuality.true1080} | 实测720p ${finalQuality.real720} | 实测480p ${finalQuality.real480} | 画质未知 ${finalQuality.unknown} | 虚标 ${finalQuality.suspect}`,
     '',
     '[LIVE]',
     `Candidates: ${liveCandidates.length}`,
     `Alive: ${liveAlive.length}`,
     `Protocol (final): HTTPS ${liveHttps} / HTTP明文 ${liveHttp}`,
-    `HTTPS Upgraded (alive): ${liveUpgraded}`,
     `Dup Marked: ${liveMarked.dupCount}`,
     `Fallback Added: ${liveFinal.fallbackAdded}`,
     `Final Selected: ${liveFinal.selected.length} (cap ${CONFIG.maxLive})`,
