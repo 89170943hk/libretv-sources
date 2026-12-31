@@ -1,37 +1,37 @@
 LibreTV Sources Update Report
-Generated At: 2026-12-31T13:04:31.769Z
+Generated At: 2026-12-31T18:55:55.007Z
 Mode: strict-probe (score-sort, https-first, quality-probe)
 VOD Keywords: 电影, 电视剧
 HTTPS Upgrade: enabled
 GitHub Token: yes
 
 [Pool]
-Total: 160 | Active: 54 | Probation: 94 | Disabled: 12
+Total: 160 | Active: 55 | Probation: 93 | Disabled: 12
 Seeds/Manual Added To Pool: 0
 Quality Cache Entries: 137
 
 [Discovery]
 Enabled: yes
-Repos Found: 16 | Repos Checked: 7 | New Added: 6
-API Search Calls: 3/3 | Contents Calls: 7/8
-Rate Limit Remaining: 4993 / 5000
+Repos Found: 17 | Repos Checked: 8 | New Added: 6
+API Search Calls: 3/3 | Contents Calls: 8/8
+Rate Limit Remaining: 4995 / 5000
 Stopped By Rate Limit: no
 
 [Upstreams This Run]
-Total: 25 | Success: 22 | Failed: 3
+Total: 26 | Success: 23 | Failed: 3
 
 [VOD]
 Candidates: 220
-Alive: 175
+Alive: 174
 Protocol (final): HTTPS 99 / HTTP明文 1
-Dup Marked (not removed): 95 (root=12, hash=45, title=38)
+Dup Marked (not removed): 94 (root=12, hash=41, title=41)
 Fallback Added: 0
 Final Selected: 100 (cap 100)
 
 [Quality Probe]
-Sampled: 40 | OK: 18 | Failed: 22 | Deferred: 1
-AvgProbeMs: 1266 | BudgetUsedMs: 13196 / 45000
-Final VOD Quality Tags: 真4K 0 | 真1080p 10 | 实测720p 14 | 实测480p 9 | 画质未知 63 | 虚标 4
+Sampled: 22 | OK: 17 | Failed: 5 | Deferred: 0
+AvgProbeMs: 1826 | BudgetUsedMs: 10820 / 45000
+Final VOD Quality Tags: 真4K 0 | 真1080p 12 | 实测720p 15 | 实测480p 10 | 画质未知 59 | 虚标 5
 
 [LIVE]
 Candidates: 109
@@ -42,48 +42,48 @@ Fallback Added: 0
 Final Selected: 24 (cap 24)
 
 [Top VOD (score sorted)]
-1. [104分|667ms|HTTPS|真1080p] csp_xml_ikun | https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json | origin=libretv | kw=电影
-2. [100分|197ms|HTTPS|实测720p] JKUN资源站 | https://jkunzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
-3. [99分|1080ms|HTTPS|真1080p] 无广非凡线 | https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json | origin=libretv | kw=电影
-4. [98分|144ms|HTTPS|实测720p] 黄色仓库 | https://hsckzy.xyz/api.php/provide/vod | origin=libretv | kw=电影
-5. [97分|297ms|HTTPS|实测720p] 155资源站 | https://155api.com/api.php/provide/vod | origin=libretv | kw=电影
-6. [96分|213ms|HTTPS|实测720p] 魔都资源 | https://www.mdzyapi.com/api.php/provide/vod/?ac=list | origin=libretv | kw=电影
-7. [95分|1178ms|HTTPS|真1080p] 老色X资源站 | https://apilsbzy1.com/api.php/provide/vod | origin=libretv | kw=电影
-8. [92分|977ms|HTTPS|实测720p] 鲨鱼资源站 | https://shayuapi.com/api.php/provide/vod | origin=libretv | kw=电影
-9. [92分|272ms|HTTPS|实测480p] 森林资源站 | https://slapibf.com/api.php/provide/vod | origin=libretv | kw=电影
-10. [92分|313ms|HTTPS|实测480p] 大众资源 | https://cdn.dzzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
-11. [91分|1065ms|HTTPS|实测720p] 乐播资源站 | https://lbapi9.com/api.php/provide/vod | origin=libretv | kw=电影
-12. [91分|540ms|HTTPS|实测406p] 嘿嘿 | 采集 | https://api.heiapi.cc/api.php/provide/vod | origin=libretv | kw=电影
-13. [90分|1022ms|HTTPS|实测720p] 辣椒资源站 | https://apilj.com/api.php/provide/vod | origin=libretv | kw=电影
-14. [89分|560ms|HTTPS|画质未知] MG资源 | https://caiji.mgzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
-15. [89分|559ms|HTTPS|实测480p] 影视 • 量子[直连] | https://lzzyapi.com/api.php/provide/vod/?ac=list | origin=libretv | kw=电影
-16. [89分|303ms|HTTPS|实测480p|虚标] 优质资源 | https://api.yzzy-api.com/inc/api_mac10.php/provide/vod | origin=libretv | kw=电影
-17. [89分|781ms|HTTPS|实测406p] 豆豆资源站 | https://api.douapi.cc/api.php/provide/vod | origin=libretv | kw=电影
-18. [88分|112ms|HTTPS|画质未知] 金鹰点播③ | https://jyzyapi.com/provide/vod | origin=libretv | kw=电影
-19. [88分|580ms|HTTPS|实测406p] 杏吧资源站 | https://json.xingba222.com/api.php/provide/vod | origin=libretv | kw=电影
-20. [88分|461ms|HTTPS|实测480p|虚标] 高清资源 | https://api.yzzy-api.com/inc/apijson.php | origin=libretv | kw=电影
+1. [107分|289ms|HTTPS|真1080p] csp_xml_ikun | https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json | origin=libretv | kw=电影
+2. [103分|193ms|HTTPS|真1080p] 玉兔资源 | https://apiyutu.com/api.php/provide/vod | origin=libretv | kw=电影
+3. [98分|165ms|HTTPS|实测720p] 155资源 | https://155api.com/api.php/provide/vod | origin=libretv | kw=电影
+4. [97分|619ms|HTTPS|实测720p] JKUN | https://jkunzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
+5. [97分|1398ms|HTTPS|真1080p] itv_09 | https://dd.jzcbed.xyz/api.php/provide/vod | origin=libretv | kw=电影
+6. [96分|379ms|HTTPS|实测720p] 乐播资源 | https://lbapi9.com/api.php/provide/vod | origin=libretv | kw=电影
+7. [96分|213ms|HTTPS|实测720p] 辣椒 | https://apilj.com/api.php/provide/vod | origin=libretv | kw=电影
+8. [95分|572ms|HTTPS|实测720p] 黄色仓库 | https://hsckzy888.com/api.php/provide/vod | origin=libretv | kw=电影
+9. [95分|1701ms|HTTPS|真1080p] 无广非凡线 | https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json | origin=libretv | kw=电影
+10. [94分|492ms|HTTPS|实测720p] 魔都资源 | https://www.mdzyapi.com/api.php/provide/vod/?ac=list | origin=libretv | kw=电影
+11. [94分|759ms|HTTPS|实测720p] 鲨鱼资源 | https://shayuapi.com/api.php/provide/vod | origin=libretv | kw=电影
+12. [91分|468ms|HTTPS|实测406p] 豆豆资源站 | https://api.douapi.cc/api.php/provide/vod | origin=libretv | kw=电影
+13. [91分|903ms|HTTPS|实测720p] 新极品 | https://jipinvip1.com/api.php/provide/vod | origin=libretv | kw=电影
+14. [91分|329ms|HTTPS|实测480p] 影视 • 量子[直连] | https://lzzyapi.com/api.php/provide/vod/?ac=list | origin=libretv | kw=电影
+15. [91分|505ms|HTTPS|实测480p] 大众资源 | https://cdn.dzzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
+16. [90分|568ms|HTTPS|实测480p] 如意资源 | https://cj.rycjapi.com/api.php/provide/vod | origin=libretv | kw=电影
+17. [90分|347ms|HTTPS|实测406p] 杏吧 | https://xingba222.com/api.php/provide/vod | origin=libretv | kw=电影
+18. [89分|202ms|HTTPS|实测480p|虚标] 高清资源 | https://api.yzzy-api.com/inc/apijson.php | origin=libretv | kw=电影
+19. [89分|553ms|HTTPS|画质未知] MG资源 | https://caiji.mgzyapi.com/api.php/provide/vod | origin=libretv | kw=电影
+20. [89分|727ms|HTTPS|实测480p] 森林 | https://slapibf.com/api.php/provide/vod | origin=libretv | kw=电影
 
 [Top LIVE (score sorted)]
-1. [92分|41ms|HTTPS|286台] vbskycn IPTV | https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u
-2. [90分|10ms|HTTPS|428台] iptv-org 俄罗斯 | https://iptv-org.github.io/iptv/countries/ru.m3u
-3. [90分|12ms|HTTPS|832台] iptv-org 全球 | https://iptv-org.github.io/iptv/index.m3u
-4. [90分|18ms|HTTPS|816台] iptv-org 美国 | https://iptv-org.github.io/iptv/countries/us.m3u
-5. [90分|22ms|HTTPS|405台] best-fan 全部 | https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8
-6. [90分|24ms|HTTPS|713台] 广播电台 | https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/radio.m3u
-7. [90分|36ms|HTTPS|473台] Guovin · 国内IPv4 | https://fastly.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u
-8. [90分|60ms|HTTPS|629台] mzky checklist | https://raw.githubusercontent.com/mzky/checklist/refs/heads/master/itvlist.m3u
-9. [90分|68ms|HTTPS|770台] iptv-org 新闻 | https://iptv-org.github.io/iptv/categories/news.m3u
-10. [89分|15ms|HTTPS|285台] iptv-org 德国 | https://iptv-org.github.io/iptv/countries/de.m3u
-11. [89分|62ms|HTTPS|167台] iptv-org 中国 | https://iptv-org.github.io/iptv/countries/cn.m3u
-12. [89分|45ms|HTTPS|286台] zbds IPTV4 | https://live.zbds.top/tv/iptv4.m3u
-13. [89分|24ms|HTTPS|266台] iptv-org 加拿大 | https://iptv-org.github.io/iptv/countries/ca.m3u
-14. [89分|291ms|HTTPS|811台] 虎牙一起看 | https://cdn.jsdelivr.net/gh/Kimentanm/aptv@refs/heads/master/m3u/yqk.m3u
-15. [88分|96ms|HTTPS|252台] iptv-org 中文 | https://iptv-org.github.io/iptv/languages/zho.m3u
-16. [88分|21ms|HTTPS|223台] iptv-org 法国 | https://iptv-org.github.io/iptv/countries/fr.m3u
-17. [88分|47ms|HTTPS|123台] YanG Gather | https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u
-18. [88分|348ms|HTTPS|278台] IPTV 直播（自动镜像·点开即看） | https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u
-19. [87分|140ms|HTTPS|1478台] 初秋语•电台 | https://gh-proxy.com/https://raw.githubusercontent.com/akiivi/tvbox/master/radio.txt
-20. [87分|42ms|HTTPS|269台] 奶牛直播•福建移动 | https://cdn.jsdelivr.net/gh/akiivi/libretv-sources@main/live.txt
+1. [92分|39ms|HTTPS|270台] vbskycn IPTV | https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u
+2. [90分|22ms|HTTPS|832台] iptv-org 全球 | https://iptv-org.github.io/iptv/index.m3u
+3. [90分|28ms|HTTPS|816台] iptv-org 美国 | https://iptv-org.github.io/iptv/countries/us.m3u
+4. [90分|32ms|HTTPS|473台] Guovin · 国内IPv4 | https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u
+5. [90分|32ms|HTTPS|713台] 广播电台 | https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/radio.m3u
+6. [90分|33ms|HTTPS|811台] 虎牙一起看 | https://cdn.jsdelivr.net/gh/Kimentanm/aptv@refs/heads/master/m3u/yqk.m3u
+7. [90分|65ms|HTTPS|405台] best-fan 全部 | https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8
+8. [90分|81ms|HTTPS|428台] iptv-org 俄罗斯 | https://iptv-org.github.io/iptv/countries/ru.m3u
+9. [90分|82ms|HTTPS|629台] mzky checklist | https://raw.githubusercontent.com/mzky/checklist/refs/heads/master/itvlist.m3u
+10. [89分|47ms|HTTPS|167台] iptv-org 中国 | https://iptv-org.github.io/iptv/countries/cn.m3u
+11. [89分|100ms|HTTPS|285台] iptv-org 德国 | https://iptv-org.github.io/iptv/countries/de.m3u
+12. [89分|227ms|HTTPS|648台] B站直播 | https://sub.ottiptv.cc/bililive.m3u
+13. [89分|99ms|HTTPS|266台] iptv-org 加拿大 | https://iptv-org.github.io/iptv/countries/ca.m3u
+14. [88分|356ms|HTTPS|770台] iptv-org 新闻 | https://iptv-org.github.io/iptv/categories/news.m3u
+15. [88分|368ms|HTTPS|473台] Guovin · 国内IPv4 | https://fastly.jsdelivr.net/gh/Guovin/iptv-api@gd/output/ipv4/result.m3u
+16. [88分|340ms|HTTPS|278台] IPTV 直播（自动镜像·点开即看） | https://ghproxy.net/https://raw.githubusercontent.com/hthyeah/libretv-sources/main/live.slim.m3u
+17. [88分|119ms|HTTPS|123台] YanG Gather | https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u
+18. [88分|136ms|HTTPS|223台] iptv-org 法国 | https://iptv-org.github.io/iptv/countries/fr.m3u
+19. [87分|409ms|HTTPS|270台] zbds IPTV4 | https://live.zbds.top/tv/iptv4.m3u
+20. [87分|19ms|HTTPS|269台] 奶牛直播•福建移动 | https://cdn.jsdelivr.net/gh/akiivi/libretv-sources@main/live.txt
 
 [Failed VOD Samples]
 - 百度┃采集 | https://api.apibdzy.com/api.php/provide/vod?ac=list -> HTTP 403
@@ -91,13 +91,6 @@ Final Selected: 24 (cap 24)
 - 快帆┃采集 | https://api.kuaifan.tv/api.php/provide/vod -> fetch failed
 - 猫眼资源 | https://api.maoyanapi.top/api.php/provide/vod -> HTTP 500
 - 百度云资源 | https://api.apibdzy.com/api.php/provide/vod -> HTTP 403
-- HG资源 | https://hong.hgyx.vip/api.php/provide/vod -> timeout
-- 细胞网资源站 | https://www.xxibaozyw.com/api.php/provide/vod -> not-json
-- 豆瓣资源站 | https://dbzy.tv/api.php/provide/vod -> fetch failed
-- 香蕉资源站 | https://www.xiangjiaozyw.com/api.php/provide/vod -> not-json
-- 艾旦资源站 | https://lovedan.net/api.php/provide/vod -> HTTP 403
-- 湿乐园资源站 | https://xxavs.com/api.php/provide/vod -> HTTP 403
-- 搜av资源站 | https://api.souavzyw.net/api.php/provide/vod -> fetch failed
 - 🎬豆瓣资源 | https://caiji.dbzy5.com/api.php/provide/vod -> fetch failed
 - 🎬卧龙资源 | https://wolongzyw.com/api.php/provide/vod -> not-json
 - 🎬旺旺资源 | https://api.wwzy.tv/api.php/provide/vod -> html-or-challenge
@@ -106,11 +99,18 @@ Final Selected: 24 (cap 24)
 - 🎬艾旦影视 | https://pz.v88.qzz.io/?url=https://lovedan.net/api.php/provide/vod -> fetch failed
 - 艾旦影视 | http://lovedan.net/api.php/provide/vod -> HTTP 403
 - 麒麟资源 | https://www.qlys.cc/api.php/provide/vod -> HTTP 404
+- HG资源 | https://hong.hgyx.vip/api.php/provide/vod -> fetch failed
+- 细胞网资源站 | https://www.xxibaozyw.com/api.php/provide/vod -> not-json
+- 豆瓣资源站 | https://dbzy.tv/api.php/provide/vod -> fetch failed
+- 香蕉资源站 | https://www.xiangjiaozyw.com/api.php/provide/vod -> not-json
+- 艾旦资源站 | https://lovedan.net/api.php/provide/vod -> HTTP 403
+- 湿乐园资源站 | https://xxavs.com/api.php/provide/vod -> HTTP 403
+- 搜av资源站 | https://api.souavzyw.net/api.php/provide/vod -> fetch failed
 
 [Failed Upstreams]
-- [discovered/libretv] https://raw.githubusercontent.com/burukeYou/matches_website/main/sources.json -> HTTP 404
-- [discovered/libretv] https://raw.githubusercontent.com/burukeYou/matches_website/main/libretv-sources.json -> HTTP 404
-- [discovered/libretv] https://raw.githubusercontent.com/hebijunge/tvbox-config/main/sources.json -> HTTP 403
+- [discovered/libretv] https://raw.githubusercontent.com/xingheyewang/tvbox-config/main/libretv-sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/xingheyewang/tvbox-config/main/sources.json -> HTTP 404
+- [discovered/libretv] https://raw.githubusercontent.com/hebijunge/tvbox-config/main/libretv-sources.json -> HTTP 404
 
 [API Errors]
 (none)
